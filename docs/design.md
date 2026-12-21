@@ -1,0 +1,440 @@
+# ettle design
+
+*ettle* (Scots, verb): to aim, to intend, to plan. Also, to try to do something.
+
+This document records what ettle is for, the choices behind the first version,
+and what is deliberately left out. The README is the short version.
+
+## 1. The problem
+
+A robotics project is not a software project with extra steps. Before a robot
+leaves the workshop, a team has to know, and be able to show:
+
+- which **requirements** the robot must meet, and how each one will be
+  verified (analysis, inspection, simulation, bench, field);
+- what is in the **bill of materials**, what has been ordered, what is late, and
+  which part is on the critical path, because a ten-week lead time on a lidar
+  decides the schedule more than any sprint plan;
+- that each requirement was **tested in simulation, then on the bench, then in
+  the field**, and where the evidence for each test lives;
+- that the **hazard log** has no open high-severity items and that the **safety
+  case** covering the next kind of operation has been approved;
+- which **firmware** each robot runs and whether each robot's **calibrations**
+  (IMU, camera intrinsics, lidar extrinsics) are current;
+- which **dataset** and **model** versions a test used;
+- who decided **go or no-go** at each gate, on what evidence, and whether that
+  evidence still holds.
+
+Generic project tools model tasks, assignees and due dates. They have no idea
+what a calibration is, so "are we ready for field testing?" gets answered in a
+meeting from memory and a spreadsheet. The facts exist, but they are spread
+across a docs folder, an issue tracker, a BOM spreadsheet, CSV exports from test
+rigs and people's heads.
+
+ettle gives a robotics team a **typed, git-native project record**: an
+append-only event log, a schema for the lifecycle objects above, read-only
+connectors that pull from where the facts already live, a computed snapshot of
+where each project is, and **gate checks that pass or fail on recorded
+evidence** and say exactly what is missing.
+
+It is built to be used by people and by coding agents (Claude Code, Codex and
+others) in the same repository, through the same commands.
+
+## 2. Principles
+
+1. **The log is the truth; everything else is computed.** State, snapshots and
+   gate results are derived from the event log and can be rebuilt at any time.
+2. **Git-native.** The record lives in the repository, next to the code and the
+   docs it describes. It branches, merges and is reviewed like code.
+3. **Typed.** Every lifecycle kind has a schema, exported as JSON Schema. A typo
+   in a status (`aproved`) is reported, rather than silently failing a gate.
+4. **Read-only connectors.** ettle never writes to a team's tracker, drive or
+   spreadsheet. It reads them.
+5. **Explain every failure.** A gate check that says "no" without saying what
+   is missing is no use. Each failing item lists the objects that are missing
+   or in the way, and, for near misses, which condition each one failed.
+6. **Nobody skips a gate quietly.** A "go" on a failing gate is refused. An
+   exception is a *waiver*: named, reasoned, optionally expiring, recorded in
+   the log, and impossible for items marked as not waivable.
+7. **Agents propose, people decide.** Agents read freely and can queue
+   proposals; they cannot change the record or approve anything.
+8. **Small and boring.** Plain files, a few dependencies, no server, no
+   database. CPU only.
+
+## 3. Data model
+
+### Events
+
+One kind of thing is ever written: an `Event`.
+
+| field | meaning |
+|---|---|
+| `id` | content-derived (`ev-` plus a SHA-256 prefix of the other fields) |
+| `ts` | when it happened (source time if the source has one, otherwise when recorded), UTC |
+| `project` | project slug |
+| `op` | `upsert` (set fields), `retire` (hide the object), `decide` (a gate decision) |
+| `kind`, `object_id` | which object; together they form a reference, `kind:id` |
+| `data` | the fields being set; `null` removes a field |
+| `source`, `source_key` | which connector type and which configured source wrote it, or `manual` / `proposal` |
+| `locator` | where the fact came from: a file and line, a URL, or a proposal id |
+| `actor` | a handle or role, when a person or an approved proposal wrote it |
+
+### Folding
+
+The current state is a fold over the log:
+
+- events apply in `(ts, id)` order, **never file order**, so two clones with
+  the same events always compute the same state, whatever order a git merge
+  left the lines in;
+- `upsert` merges fields, last writer wins per field;
+- `retire` hides an object; a later `upsert` brings it back;
+- `decide` appends a gate decision; the project's phase is the starting phase
+  moved on by each "go".
+
+Per-field last-writer-wins is what lets several writers share one object: a
+docs file can define a hazard and a person can later mark it mitigated, and a
+re-sync of the unchanged docs file does not undo that.
+
+### Lifecycle kinds
+
+| kind | what it is | key fields |
+|---|---|---|
+| `requirement` | something the robot must do | `priority` (must/should/could/wont), `verification` (analysis, inspection, demo, sim, bench, field), `status` |
+| `part` | one BOM line | `qty`, `supplier`, `lead_time_days`, `status` (not_ordered, quoted, ordered, shipped, received, cancelled), `eta`, `needed_by`, `critical` |
+| `robot` | one physical unit | `serial`, `hw_revision`, `firmware` (component to version), `status` |
+| `calibration` | one calibration of one sensor on one robot | `robot`, `type`, `performed_on`, `valid_until`, `result` |
+| `firmware_release` | a firmware build robots may run | `component`, `version`, `sha256`, `status` |
+| `hazard` | a hazard log entry | `severity`, `likelihood`, `mitigation`, `status`, `mitigated_by` |
+| `safety_case` | the argument that operation in a scope is safe enough | `scope`, `status` (draft, in_review, approved, ...), `hazards`, `evidence` |
+| `test_run` | one sim, bench or field test | `stage`, `requirements`, `robot`, `result`, `evidence`, `dataset`, `model`, `firmware` |
+| `dataset`, `model` | versioned data and learned models | `version`, `uri`, `sha256`, `licence` / `datasets`, `metrics` |
+| `evidence` | a report, log, video, review or shield report | `type`, `uri`, `sha256`, `supports` |
+| `issue`, `document` | tracker items and docs, as ingested | `state`, `labels`, `blocked` / `path`, `sha256` |
+| `waiver` | an exception to one gate item (id `gate/item`) | `reason`, `by`, `expires_on`, `status` |
+
+Every kind accepts extra fields, and unknown kinds are kept as generic
+objects, so a team can record more than ettle knows about without a code
+change. References between objects are `kind:id` strings, or bare ids in fields
+whose target kind is known (a calibration's `robot: kp-03`).
+`ettle doctor` reports references that point nowhere.
+
+## 4. Storage
+
+ettle keeps three append-only streams per project: `events`, `proposals` and
+`audit`. Two backends implement the same small interface (`read`, `append`).
+
+**`jsonl` (default).** One JSON Lines file per stream in the project folder.
+Each record is written as one line, under an exclusive lock, and flushed to
+disk; a torn last line (power loss mid-write) is skipped on read and reported
+by `ettle doctor`. `ettle init` marks `projects/**/*.jsonl` with git's `union`
+merge driver, so two branches that both appended records merge without a
+conflict, and because folding sorts by `(ts, id)` the merged order does not
+matter. Reviewers see the change to the record as a diff in the pull request.
+
+**`grite`.** The record lives in [grite](https://github.com/tokenshore/grite)'s
+write-ahead log under `refs/grite/*`, following the label conventions other
+grite-based tools use:
+
+- one grite issue per lifecycle object (or proposal, or audit log), labelled
+  `ettle:project:<slug>`, `ettle:stream:<stream>` and `ettle:key:<digest>`,
+  titled with the readable key, so `grite issue list --label ettle:stream:events`
+  lists a project's objects;
+- one grite comment per ettle record, holding the record as JSON in an
+  `ettle-record` fenced block;
+- retiring an object closes its grite issue; reviving it reopens the issue.
+
+ettle drives grite only through its CLI (`--json --no-daemon`) and reads
+everything with one `grite export`. In exchange, the grite backend gets grite's
+crash-safe appends, CRDT merge on `grite sync`, per-actor identities and
+optional signing, and the working tree stays clean. That suits teams with many
+agents writing at once (the pattern brat uses for parallel coding agents). The
+jsonl backend suits teams who want the record visible in code review. A
+workspace picks one in `ettle.yaml`.
+
+The fold does not care which backend the events came from: the same log gives
+the same state, and the test suite checks both.
+
+## 5. Connectors
+
+A connector reads one source and returns records. The contract:
+
+- **read-only**: a connector never writes to its source;
+- `fetch()` does the I/O and returns raw payloads, and `normalize()` is pure,
+  so it can be re-run over saved raw data;
+- object ids come from the source (part numbers, issue numbers, hazard ids),
+  never from randomness;
+- a fetch is either **complete** (everything the source holds; objects that
+  disappear are retired, but only objects that source created) or
+  **incremental** (a watermark; nothing is retired).
+
+`ettle sync` compares each record with what the same source contributed last
+time and writes only the difference, so re-syncing unchanged sources writes
+nothing.
+
+Shipped in v0:
+
+| type | reads | notes |
+|---|---|---|
+| `docs` | a markdown folder | every file becomes a `document`; front matter can declare one object, a list of objects, or a table in the body (`table: hazard`), which suits hazard logs and requirement lists; `kind:id` references in the text become links |
+| `csv` | any CSV, one object per row | header normalisation, dotted headers nest (`firmware.main`), list cells split on `;` |
+| `bom` | a BOM CSV | knows common header spellings (Part No, MPN, Vendor, Lead time (weeks), Need by, ...) and status words (PO placed, in transit, delivered) |
+| `github` | issues and pull requests | through `gh api` (GET only), incremental by `updated_at`; `blocked` label; issues with a mapped label (for example `hazard`) also become lifecycle objects, with `key:value` labels as fields |
+
+Next, tracked on the roadmap: GitLab issues, a Jira-compatible CSV or JSON
+export, Google Drive documents, test-rig result formats (JUnit XML, ROS 2 bag
+metadata), and a semantic docs connector.
+
+## 6. The snapshot
+
+`ettle status` computes, for a given `as_of` date:
+
+- the **phase** (starting phase plus each go decision) and the result of the
+  next gate(s), with every missing item;
+- an **attention list**, ordered by severity: open high or critical hazards,
+  parts that will arrive after they are needed (projected from `eta`, or from
+  `lead_time_days` if not yet ordered), blocked issues, failed or expired
+  calibrations, failing latest tests per requirement and stage, firmware drift
+  across the fleet, and **go decisions that no longer hold** because their gate
+  would now fail;
+- procurement (open parts, late parts, the longest wait), the fleet table
+  (firmware and the latest calibration of each type per robot), test counts by
+  stage, counts by kind, data problems, and when each source last wrote.
+
+The snapshot is deterministic for a given log and date. `--write` saves it as
+`state/snapshot.json` and `state/snapshot.md`, so its history shows up in git.
+A project can freeze `as_of` in `project.yaml`; the example does, so its output
+never drifts.
+
+## 7. Gates
+
+A project's `gates.yaml` lists its phases and the gates between them. Each gate
+has items, and each item has exactly one check:
+
+| check | passes when |
+|---|---|
+| `exists` | at least `min` objects of a kind match a condition |
+| `none` | no object matches (for example, open high hazards) |
+| `all` | every selected object also meets `require`; `min` stops an empty set passing |
+| `each` | every selected object has at least `has.min` linked objects (`has.via` points at it) that match `has.where`, for example "every robot has an in-date IMU calibration" |
+| `uniform` | every selected object has the same value of a field (one firmware) |
+
+Conditions are small and closed: equality, one-of, comparison (dates and
+numbers), contains, present/empty, set/unset, on dotted field paths, with
+`$as_of`, `$as_of-90d` and `$as_of+14d` for dates. There is no expression
+language to learn or to escape from.
+
+Items are `required` or `advisory` (advisory failures never block), and
+`waivable` or not. Waivers are lifecycle objects (`waiver:gate/item`), so they
+are in the log with who, why and until when, and they surface in every gate
+result.
+
+Example (the field-test gate from the shipped template):
+
+```yaml
+- id: field-test
+  from: bench
+  to: field
+  requires:
+    - id: safety-case-approved
+      say: The safety case covering field operation is approved
+      waivable: false
+      exists: {kind: safety_case, where: {status: approved}}
+    - id: no-open-high-hazards
+      say: No high or critical hazard is still open
+      waivable: false
+      none: {kind: hazard, where: {severity: [high, critical], status: open}}
+    - id: imu-calibrated
+      say: Every robot has an in-date, passing IMU calibration
+      waivable: false
+      each:
+        kind: robot
+        where: {status: {ne: retired}}
+        min: 1
+        has: {kind: calibration, via: robot, where: {type: imu, result: pass, valid_until: {gte: $as_of}}}
+    - id: sim-evidence
+      say: Every must-have requirement verified in sim has a passing sim test with evidence
+      each:
+        kind: requirement
+        where: {priority: must, verification: {contains: sim}}
+        has: {kind: test_run, via: requirements, where: {stage: sim, result: pass, evidence: {nonempty: true}}}
+```
+
+And what `ettle gate check kerbside-pilot field-test` says about the example
+project (abridged):
+
+```
+field-test (bench -> field): NOT YET  as of 2027-03-01
+  [NO ] Every robot has an in-date, passing IMU calibration
+        - robot:kp-03 needs 1 calibration with type=imu, result=pass, valid_until >= 2027-03-01; has 0
+            calibration:CAL-105: valid_until is 2027-02-14, needs on or after 2027-03-01
+  [NO ] Every must-have requirement verified in sim has a passing sim test with evidence
+        - requirement:REQ-07 needs 1 test_run with stage=sim, result=pass, evidence present; has 0
+            test_run:SIM-020: evidence is empty
+```
+
+**Decisions.** `ettle gate decide` records a go or no-go as a `decide` event
+that carries the check result and a digest of every object the gate consulted.
+A go is refused while the gate fails, and refused if the project is not in the
+gate's starting phase. `ettle gate verify` re-checks the latest decision: the
+evidence may have *changed* (normal as work goes on), and the decision is
+*stale* if it was a go and the gate would no longer pass. Stale decisions go to
+the top of the attention list.
+
+The shipped template (`mobile-robot-pilot`) is a starting point written for
+ettle, not a copy of any standard. Templates inspired by the structure of
+industrial and service-robot safety standards, written in our own words, are on
+the roadmap.
+
+## 8. Agents
+
+ettle is meant to be driven by coding agents as much as by people, so every
+surface has an agent-friendly form.
+
+**CLI.** Every command takes `--json` and prints one envelope,
+`{"schema_version": 1, "ok": true, "data": ...}` or
+`{"ok": false, "error": {"code", "message", "details"}}`, with sorted keys. The
+error codes and exit codes follow grite's contract (0 ok, 2 invalid arguments,
+3 not found, 4 conflict or policy refusal, 5 environment, 1 other), plus 7 for
+`gate check --exit-code` when a gate does not pass, so CI can block a merge on
+a gate.
+
+**MCP server** (`ettle mcp`, stdio, newline-delimited JSON-RPC, no extra
+dependencies). Read tools, always on:
+
+| tool | answers |
+|---|---|
+| `projects` | which projects, which phase, which gates next |
+| `status` | where a project is and what needs attention |
+| `gate_check` | does a gate pass, and what is missing; `to_phase: field` answers "can we start field testing?" |
+| `gates` | phases and gate definitions |
+| `query` | objects of a kind matching conditions (row limit 500) |
+| `show` | one object, its event history, and what references it |
+| `log` | recent events |
+| `schema` | JSON Schema of a kind |
+| `proposals` | the proposal queue |
+
+Write tools, propose-only, hidden with `--read-only` or when policy switches
+them off: `propose_record`, `propose_gate_decision`, `propose_waiver`.
+Read tools carry `readOnlyHint`; propose tools carry `idempotentHint`.
+
+**The policy layer** sits between an agent's write tool and the record, in the
+pattern of [mpl](https://github.com/tokenshore/mpl) (typed contracts, policy
+decisions, provable audit) and [ormai](https://github.com/neul-labs/ormai)
+(scoped, capped agent access):
+
+1. *Contract*: arguments must match the tool's schema (no unknown keys, right
+   types), and the proposed object must still validate against its kind's
+   schema once merged with its current fields.
+2. *Policy*: `policy.yaml` holds a kill switch, a project allowlist, the kinds
+   agents may propose (by default test runs, evidence, calibrations, hazards,
+   requirements, datasets and models, but not safety cases or waivers), whether
+   gate decisions and waivers may be proposed, and a cap on open proposals.
+3. *Queue*: an allowed call becomes a proposal with a content-derived id, so a
+   retried call does not queue the same change twice.
+4. *Human approval*: `ettle proposals approve <project> <id> --by <handle>`.
+   The approver must be named and must not be the proposer; approval needs an
+   interactive terminal unless `ETTLE_APPROVE_NONINTERACTIVE=1` is set by a
+   person's own script; a proposed go is re-checked at approval and refused if
+   the gate fails. **There is no automatic tier.** We may add one later for
+   narrow, reversible kinds (linking evidence to a test run), but only with
+   evidence that it is safe.
+5. *Audit*: every agent write attempt, allowed or denied, and every approval or
+   rejection is appended to a hash-chained audit stream (each record carries
+   the hash of the chain head before it). `ettle audit verify` checks every
+   hash; branches created by a git merge are reported, not treated as damage.
+
+**Threat model, honestly.** The policy layer stops an agent that uses ettle's
+tools from changing the record. It does not stop an agent with unrestricted
+shell access from editing `events.jsonl` or setting the approval variable. For
+that, use the host's permission system: the Claude Code plugin README gives
+`deny` rules for the approval commands, and Codex's sandbox has no terminal.
+With the grite backend, signed grite actors make agent writes attributable.
+
+**Packaging for hosts.**
+
+- *Agent Skill*: `SKILL.md` (shipped in the package, installed by
+  `ettle install-skill`, and in the plugin) tells an agent when to use ettle,
+  to check rather than guess, and never to approve.
+- *Claude Code plugin*: `integrations/claude-code/` with
+  `.claude-plugin/plugin.json`, `.mcp.json` (runs `ettle mcp`) and the skill; a
+  marketplace manifest at the repository root. CI runs `claude plugin validate`.
+- *Codex*: `integrations/codex/` with the `config.toml` entry and an
+  `AGENTS.md` snippet. `ettle init` writes the snippet into the repository's
+  `AGENTS.md` between markers and keeps it current, as `grite init` does.
+- *Homebrew*: a formula draft in `packaging/homebrew/`, not published.
+
+## 9. Why Python
+
+ettle is Python (3.10 or newer) with two runtime dependencies, pydantic and
+PyYAML.
+
+- pydantic gives validation and JSON Schema export from the same class, which
+  is exactly the schema story ettle needs.
+- Robotics teams already live in Python: ROS 2 tooling, data pipelines, test
+  rigs. Writing a connector for an in-house CSV or rig format should not need a
+  Rust toolchain.
+- The scale is small: a project has thousands of events, not millions, and the
+  work is I/O, YAML and CSV, not computation.
+- Distribution is `pip install` (or `uvx`); the MCP server is part of the
+  same command, so `claude mcp add ettle -- ettle mcp` just works.
+
+grite, which ettle can use as a store, is a Rust binary that ettle calls
+through its CLI, so ettle gets grite's speed where it matters without a build
+dependency.
+
+## 10. Related tools
+
+ettle sits in a family of agent-facing tools and borrows from them:
+
+| tool | how ettle uses it |
+|---|---|
+| [grite](https://github.com/tokenshore/grite) | optional store backend; gate gaps become grite work items (`ettle work sync`); CLI JSON contract and `AGENTS.md` handling follow grite's |
+| [brat](https://github.com/tokenshore/brat) | the label mapping for objects-as-grite-issues follows brat's; brat's convoys could pick up ettle's gap items |
+| [mpl](https://github.com/tokenshore/mpl) | the pattern for contracts, policy decisions and the audit trail of agent writes; ettle's MCP server could sit behind an mpl proxy (not yet tried) |
+| [ormai](https://github.com/neul-labs/ormai) | the pattern for safe agent data access: typed read tools, scoped projects, row limits |
+| [stratafs](https://github.com/neul-labs/stratafs) | candidate for a semantic docs connector (search a large docs tree for evidence) |
+| [memorg](https://github.com/neul-labs/memorg) | candidate for agent memory across sessions; not used in v0 |
+| [agentvfs](https://github.com/tokenshore/agentvfs), [ringlet](https://github.com/tokenshore/ringlet), [stkd](https://github.com/tokenshore/stkd) | not used; agentvfs checkpoints would suit "try this sync and roll back" |
+
+And with other Darg Labs projects:
+
+- [haud](https://github.com/darg-labs/haud), the safety shield: its reports of
+  blocked actions are natural `evidence` of type `shield_report` supporting
+  hazards, which a safety case can cite and a gate can require. A connector for
+  haud's run reports is on the roadmap.
+- [waremax](https://github.com/darg-labs/waremax), the warehouse simulator:
+  its seeded runs can be `test_run`s at stage `sim` for fleet projects.
+- [rus](https://github.com/darg-labs/rus), the robotics runtime: its
+  shield-checked plan traces are bench and field evidence.
+- **graith** (skill bundles with evaluation receipts; private): a graith
+  bundle's evaluation receipts map onto `model` and `evidence` objects, so a
+  gate could require "the deployed skill bundle's receipts pass". Do not link
+  it or name it anywhere else until it is public (see
+  [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)).
+
+## 11. Non-goals for v0
+
+- No web UI, no server, no database. `state/snapshot.md` and the CLI are the
+  views; a static web view is on the roadmap.
+- No outward writes: ettle never comments on an issue or edits a document.
+  If notifications arrive, they will go through the same proposal and approval
+  path.
+- No scheduling or resource planning. ettle says what blocks a gate, not who
+  should do it by when.
+- No certification claims. A gate template inspired by a safety standard is a
+  checklist for a team's own process, not compliance.
+
+## 12. Known gaps
+
+These are tracked as issues and listed in the README's "What doesn't work yet".
+
+- The GitHub connector is tested against fixtures and a mocked `gh`, not yet
+  against a live repository in CI.
+- No GitLab, Jira-compatible export or Google Drive connectors yet.
+- `ettle sync` on the grite backend starts one grite process per record, so a
+  first sync of a large project is slow; batching is on the roadmap.
+- Concurrent writers on the jsonl backend are safe on POSIX (file locks); on
+  Windows there is no lock.
+- Approval needs a terminal; there is no web or chat approval flow.
+- Waiver and decision events record a handle, not a verified identity, unless
+  the grite backend is used with signing.
