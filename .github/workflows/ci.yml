@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GRITE_VERSION: "0.5.4"
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -e ".[test]"
+      - name: Install grite (for the grite backend tests)
+        run: |
+          curl -fsSL -o grite.tgz "https://github.com/tokenshore/grite/releases/download/v${GRITE_VERSION}/grite-${GRITE_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir -p "$HOME/.local/bin" && tar xzf grite.tgz --strip-components=1 -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: grite --version
+      - name: Lint
+        run: ruff check src tests examples
+      - name: Test
+        env:
+          ETTLE_REQUIRE_GRITE: "1"
+        run: pytest -q
+      - name: Example gate fails with explanations (exit 7)
+        run: |
+          set +e
+          ettle --root examples/delivery-pilot gate check kerbside-pilot --to field --exit-code
+          test $? -eq 7
+      - name: Example re-sync is a no-op
+        run: |
+          ettle --root examples/delivery-pilot sync kerbside-pilot --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin)['data']; assert d['would_write']==0, d"
+
+  plugin:
+    name: Claude Code plugin manifest
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: claude plugin validate integrations/claude-code
+      - run: claude plugin validate .

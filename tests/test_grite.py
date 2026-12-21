@@ -15,7 +15,9 @@ from ettle.workspace import Workspace
 from .conftest import SLUG
 
 GRITE = os.environ.get("ETTLE_GRITE") or shutil.which("grite")
-pytestmark = pytest.mark.skipif(not GRITE, reason="grite is not installed")
+pytestmark = pytest.mark.skipif(
+    not GRITE and os.environ.get("ETTLE_REQUIRE_GRITE") != "1", reason="grite is not installed"
+)
 
 
 def git_grite_repo(path):
