@@ -103,7 +103,7 @@ class Workspace:
         self._stores: dict[str, Any] = {}
 
     @classmethod
-    def find(cls, root: str | Path | None = None) -> "Workspace":
+    def find(cls, root: str | Path | None = None) -> Workspace:
         if root is not None:
             r = Path(root).resolve()
             if not (r / WORKSPACE_FILE).exists():

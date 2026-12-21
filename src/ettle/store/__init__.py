@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from ettle.workspace import Workspace
 
 
-def open_store(ws: "Workspace", slug: str) -> "Store":
+def open_store(ws: Workspace, slug: str) -> Store:
     kind = ws.config.store
     if kind == "grite":
         from ettle.store.grite import GriteStore

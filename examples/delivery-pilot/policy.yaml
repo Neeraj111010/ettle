@@ -1,0 +1,10 @@
+# What agents may propose. Agents can only propose: a person approves every
+# change with `ettle proposals approve`. There is no automatic tier.
+version: 1
+agents:
+  proposals: true          # kill switch for every agent write tool
+  projects: ["*"]          # projects agents may propose changes to
+  kinds: [test_run, evidence, calibration, hazard, requirement, dataset, model]
+  gate_decisions: true     # may agents propose a go/no-go decision
+  waivers: false           # may agents propose waivers of gate items
+  max_open_proposals: 25   # per project

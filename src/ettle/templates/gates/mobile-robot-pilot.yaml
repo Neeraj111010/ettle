@@ -1,0 +1,108 @@
+# Gates for a small mobile-robot pilot: build a few robots (simulation runs
+# alongside the build), prove them on the bench, test them in the field, then
+# run a pilot.
+#
+# This is a starting point written for ettle, not a reproduction of any
+# standard. Edit it to fit your robot, your site and your safety process.
+# Items marked waivable: false can never be waived; everything else can be
+# waived only by a named person, with a reason and (ideally) an expiry date.
+
+phases: [requirements, build, bench, field, pilot]
+
+gates:
+  - id: build-start
+    from: requirements
+    to: build
+    title: Start building robots
+    requires:
+      - id: must-requirements-approved
+        say: Every must-have requirement is approved
+        all: {kind: requirement, where: {priority: must}, require: {status: [approved, verified]}, min: 1}
+      - id: hazards-identified
+        say: A first hazard log exists
+        exists: {kind: hazard, min: 1}
+      - id: long-lead-parts-ordered
+        say: Every critical part has been ordered
+        all: {kind: part, where: {critical: true}, require: {status: [ordered, shipped, received]}}
+
+  - id: bench-start
+    from: build
+    to: bench
+    title: Start bench testing the built robots
+    requires:
+      - id: sim-evidence
+        say: Every must-have requirement verified in sim has a passing sim test with evidence attached
+        each:
+          kind: requirement
+          where: {priority: must, verification: {contains: sim}}
+          has: {kind: test_run, via: requirements, where: {stage: sim, result: pass, evidence: {nonempty: true}}}
+      - id: parts-received
+        say: Every critical part has arrived
+        all: {kind: part, where: {critical: true}, require: {status: received}}
+      - id: robots-registered
+        say: At least one robot is registered with its firmware
+        all: {kind: robot, where: {status: {ne: retired}}, require: {firmware.main: {exists: true}}, min: 1}
+
+  - id: field-test
+    from: bench
+    to: field
+    title: Start supervised field testing
+    requires:
+      - id: safety-case-approved
+        say: The safety case covering field operation is approved
+        waivable: false
+        exists: {kind: safety_case, where: {status: approved}}
+      - id: no-open-high-hazards
+        say: No high or critical hazard is still open
+        waivable: false
+        none: {kind: hazard, where: {severity: [high, critical], status: open}}
+      - id: imu-calibrated
+        say: Every robot has an in-date, passing IMU calibration
+        waivable: false
+        each:
+          kind: robot
+          where: {status: {ne: retired}}
+          min: 1
+          has: {kind: calibration, via: robot, where: {type: imu, result: pass, valid_until: {gte: $as_of}}}
+      - id: camera-calibrated
+        say: Every robot has an in-date, passing camera calibration
+        each:
+          kind: robot
+          where: {status: {ne: retired}}
+          min: 1
+          has: {kind: calibration, via: robot, where: {type: camera_intrinsics, result: pass, valid_until: {gte: $as_of}}}
+      - id: bench-evidence
+        say: Every must-have requirement verified on the bench has a passing bench test with evidence
+        each:
+          kind: requirement
+          where: {priority: must, verification: {contains: bench}}
+          has: {kind: test_run, via: requirements, where: {stage: bench, result: pass, evidence: {nonempty: true}}}
+      - id: sim-evidence
+        say: Every must-have requirement verified in sim has a passing sim test with evidence
+        each:
+          kind: requirement
+          where: {priority: must, verification: {contains: sim}}
+          has: {kind: test_run, via: requirements, where: {stage: sim, result: pass, evidence: {nonempty: true}}}
+      - id: one-firmware
+        say: All robots run the same main firmware
+        level: advisory
+        uniform: {kind: robot, where: {status: {ne: retired}}, field: firmware.main}
+
+  - id: pilot-go
+    from: field
+    to: pilot
+    title: Start the pilot with real users
+    requires:
+      - id: field-evidence
+        say: Every must-have requirement verified in the field has a passing field test with evidence
+        each:
+          kind: requirement
+          where: {priority: must, verification: {contains: field}}
+          has: {kind: test_run, via: requirements, where: {stage: field, result: pass, evidence: {nonempty: true}}}
+      - id: no-open-hazards
+        say: No hazard of medium severity or above is open
+        waivable: false
+        none: {kind: hazard, where: {severity: [medium, high, critical], status: open}}
+      - id: site-survey
+        say: A site survey of the pilot area is on record
+        exists: {kind: evidence, where: {type: site_survey}}

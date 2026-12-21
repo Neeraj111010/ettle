@@ -1,0 +1,48 @@
+[
+  {
+    "number": 35,
+    "title": "Add a shield rule that forbids road cells at crossings",
+    "body": "Mitigation for hazard:HAZ-02. Rule added and checked in simulation; see evidence:EV-SHIELD-01.",
+    "state": "closed",
+    "labels": [{"name": "safety"}],
+    "html_url": "https://github.com/fictional-org/kerbside-robot/issues/35",
+    "updated_at": "2027-02-10T16:20:00Z"
+  },
+  {
+    "number": 38,
+    "title": "Upgrade kp-03 to main firmware 1.5.0",
+    "body": "robot:kp-03 is still on 1.4.1. Needs a bench slot.",
+    "state": "open",
+    "labels": [{"name": "firmware"}],
+    "html_url": "https://github.com/fictional-org/kerbside-robot/issues/38",
+    "updated_at": "2027-02-20T09:05:00Z"
+  },
+  {
+    "number": 41,
+    "title": "Bench pop-up test fails: stop distance 0.7 m at 6 km/h",
+    "body": "test_run:BEN-032 failed requirement:REQ-03. Waiting on the motor controller firmware with the new braking curve (motor 0.9.3) before re-testing.",
+    "state": "open",
+    "labels": [{"name": "bug"}, {"name": "blocked"}],
+    "html_url": "https://github.com/fictional-org/kerbside-robot/issues/41",
+    "updated_at": "2027-02-22T14:40:00Z"
+  },
+  {
+    "number": 42,
+    "title": "Wheels slip on wet paving during the ramp test",
+    "body": "Seen on robot:kp-02 on the wet ramp. Could lengthen stopping distance.",
+    "state": "open",
+    "labels": [{"name": "hazard"}, {"name": "severity:medium"}, {"name": "likelihood:possible"}],
+    "html_url": "https://github.com/fictional-org/kerbside-robot/issues/42",
+    "updated_at": "2027-02-25T11:00:00Z"
+  },
+  {
+    "number": 44,
+    "title": "Kerb-drop detector v2",
+    "body": "Depth-image detector for kerb drops at dusk. For hazard:HAZ-04 and requirement:REQ-07.",
+    "state": "open",
+    "labels": [{"name": "perception"}],
+    "pull_request": {"url": "https://api.github.com/repos/fictional-org/kerbside-robot/pulls/44"},
+    "html_url": "https://github.com/fictional-org/kerbside-robot/pull/44",
+    "updated_at": "2027-02-27T17:30:00Z"
+  }
+]

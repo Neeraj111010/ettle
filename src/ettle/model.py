@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from datetime import date, datetime, timezone
 from typing import Annotated, Any, Literal, Optional
@@ -33,6 +34,10 @@ UTCDateTime = Annotated[datetime, AfterValidator(_utc)]
 
 
 def utcnow() -> datetime:
+    """Now, in UTC. ``ETTLE_NOW`` (ISO 8601) pins the clock for examples and tests."""
+    pinned = os.environ.get("ETTLE_NOW")
+    if pinned:
+        return _utc(datetime.fromisoformat(pinned.replace("Z", "+00:00")))
     return datetime.now(timezone.utc)
 
 
@@ -72,7 +77,7 @@ class Event(BaseModel):
     def ref(self) -> str:
         return f"{self.kind}:{self.object_id}"
 
-    def with_id(self) -> "Event":
+    def with_id(self) -> Event:
         body = self.model_dump(mode="json", exclude={"id"})
         self.id = "ev-" + digest(body, 24)
         return self

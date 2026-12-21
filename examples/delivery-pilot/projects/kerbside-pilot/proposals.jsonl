@@ -1,0 +1,1 @@
+{"action":"record","event_ids":[],"id":"pr-ca5633c88b87","payload":{"fields":{"evidence":["reports/sim-020.html"]},"id":"SIM-020","kind":"test_run"},"project":"kerbside-pilot","proposed_by":"agent:example-assistant","rationale":"The kerb-drop dusk suite report was published by CI but never linked to SIM-020.","status":"open","ts":"2027-03-01T10:15:00+00:00","type":"proposal"}

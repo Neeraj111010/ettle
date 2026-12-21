@@ -1,0 +1,12 @@
+{
+  "name": "ettle",
+  "owner": { "name": "the Darg Labs contributors", "url": "https://github.com/darg-labs" },
+  "metadata": { "description": "Claude Code plugin for ettle, robotics project state from Darg Labs." },
+  "plugins": [
+    {
+      "name": "ettle",
+      "source": "./integrations/claude-code",
+      "description": "Robotics project lifecycle as code: gate checks, project status and propose-only writes over MCP, plus an Agent Skill."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# An ettle workspace with one fictional project. Every name, part, date and
+# result in this folder is invented.
+version: 1
+store: jsonl
+projects_dir: projects

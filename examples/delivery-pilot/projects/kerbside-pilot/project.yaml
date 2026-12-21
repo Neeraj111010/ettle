@@ -1,0 +1,19 @@
+name: Kerbside delivery pilot
+description: >-
+  A fictional pilot of three small six-wheeled pavement delivery robots on a
+  fictional business campus. Invented for the ettle example; no real data.
+phase: requirements          # where the project started; gate decisions moved it on
+as_of: 2027-03-01            # frozen "today", so the example's output never drifts
+gates: gates.yaml
+sources:
+  - {name: docs, type: docs, path: docs}
+  - {name: bom, type: bom, path: bom.csv}
+  - {name: robots, type: csv, kind: robot, path: robots.csv}
+  - {name: calibrations, type: csv, kind: calibration, path: calibrations.csv}
+  - {name: tests, type: csv, kind: test_run, path: tests.csv}
+  - name: tracker
+    type: github
+    repo: fictional-org/kerbside-robot
+    fixture: github-issues.json   # a saved API response; drop this line to read the live repo with gh
+    kind_labels: {hazard: hazard}
+    id_prefix: GH-

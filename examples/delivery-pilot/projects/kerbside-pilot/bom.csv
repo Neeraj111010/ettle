@@ -1,0 +1,9 @@
+Part No,Description,Qty,Vendor,Lead time (weeks),Status,Ordered,ETA,Need by,Critical
+KP-CH-01,Six-wheel chassis kit,3,Example Robotics Supply,6,Received,2026-10-05,,2026-12-01,yes
+KP-LD-02,2D lidar unit,3,Example Sensors,8,Received,2026-10-05,,2026-12-15,yes
+KP-DC-03,Downward depth camera,3,Example Sensors,5,Received,2026-11-20,,2027-01-20,yes
+KP-BT-04,48 V battery pack,6,Example Power Cells,4,Received,2026-10-12,,2026-12-01,yes
+KP-ES-05,Emergency stop switch,3,Example Controls,2,Received,2026-10-12,,2026-11-15,yes
+KP-MT-06,Spare drive motor (pilot spares),2,Example Motion,10,Ordered,2027-01-15,2027-03-26,2027-03-15,no
+KP-LS-07,Weatherproof lid seal,6,Example Polymers,10,To order,,,2027-04-01,no
+KP-MC-08,Main compute board,3,Example Compute,6,Received,2026-10-05,,2026-12-15,yes

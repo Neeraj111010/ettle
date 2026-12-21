@@ -1,0 +1,10 @@
+id,stage,requirements,robot,result,run_on,environment,evidence,firmware
+SIM-011,sim,REQ-01,,pass,2027-01-12,campus-routes-v2,reports/sim-011.html,1.4.1
+SIM-012,sim,REQ-02,,pass,2027-01-12,campus-routes-v2,reports/sim-012.html,1.4.1
+SIM-013,sim,REQ-03,,pass,2027-01-14,pedestrian-crossing-suite,reports/sim-013.html,1.4.1
+SIM-020,sim,REQ-07,,pass,2027-02-24,kerb-drop-dusk-suite,,1.5.0
+BEN-031,bench,REQ-02,kp-01,pass,2027-02-08,rolling-road,logs/ben-031.mcap,1.5.0
+BEN-032,bench,REQ-03,kp-01,fail,2027-02-09,pop-up-dummy rig,logs/ben-032.mcap,1.5.0
+BEN-033,bench,REQ-05,kp-02,pass,2027-02-18,e-stop rig,reports/estop-latency.csv,1.5.0
+BEN-034,bench,REQ-04,kp-02,pass,2027-02-12,battery soak,logs/ben-034.csv,1.5.0
+BEN-035,bench,REQ-07,kp-02,pass,2027-02-26,kerb-drop rig,logs/ben-035.mcap,1.5.0

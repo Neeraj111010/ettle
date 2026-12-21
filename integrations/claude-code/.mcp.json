@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ettle": {
+      "command": "ettle",
+      "args": ["mcp"]
+    }
+  }
+}

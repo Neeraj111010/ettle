@@ -1,0 +1,7 @@
+id,robot,type,performed_on,valid_until,result,artifact
+CAL-101,kp-01,imu,2027-02-02,2027-05-02,pass,cal/kp-01-imu-20270202.yaml
+CAL-102,kp-01,camera_intrinsics,2027-02-02,2027-08-02,pass,cal/kp-01-cam-20270202.yaml
+CAL-103,kp-02,imu,2027-02-03,2027-05-03,pass,cal/kp-02-imu-20270203.yaml
+CAL-104,kp-02,camera_intrinsics,2027-02-03,2027-08-03,pass,cal/kp-02-cam-20270203.yaml
+CAL-105,kp-03,imu,2026-11-14,2027-02-14,pass,cal/kp-03-imu-20261114.yaml
+CAL-106,kp-03,camera_intrinsics,2027-02-04,2027-08-04,pass,cal/kp-03-cam-20270204.yaml

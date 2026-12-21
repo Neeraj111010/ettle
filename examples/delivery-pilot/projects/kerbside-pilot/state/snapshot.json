@@ -1,0 +1,281 @@
+{
+  "as_of": "2027-03-01",
+  "attention": [
+    {
+      "level": "high",
+      "ref": "gate:bench-start",
+      "what": "the go decision on bench-start no longer holds: sim-evidence now failing"
+    },
+    {
+      "level": "high",
+      "ref": "hazard:HAZ-04",
+      "what": "open high hazard: Kerb drop not detected at dusk; robot tips over"
+    },
+    {
+      "level": "medium",
+      "ref": "calibration:CAL-105",
+      "what": "kp-03 imu calibration expired 2027-02-14"
+    },
+    {
+      "level": "medium",
+      "ref": "issue:fictional-org/kerbside-robot#41",
+      "what": "blocked: Bench pop-up test fails: stop distance 0.7 m at 6 km/h"
+    },
+    {
+      "level": "medium",
+      "ref": "part:KP-LS-07",
+      "what": "part arrives 2027-05-10, 39 days after it is needed (2027-04-01)"
+    },
+    {
+      "level": "medium",
+      "ref": "part:KP-MT-06",
+      "what": "part arrives 2027-03-26, 11 days after it is needed (2027-03-15)"
+    },
+    {
+      "level": "medium",
+      "ref": "test_run:BEN-032",
+      "what": "latest bench test of requirement:REQ-03 failed"
+    },
+    {
+      "level": "low",
+      "ref": null,
+      "what": "robots run 2 versions of main firmware: 1.4.1, 1.5.0"
+    }
+  ],
+  "blocked": [
+    {
+      "ref": "issue:fictional-org/kerbside-robot#41",
+      "refs": [
+        "test_run:BEN-032",
+        "requirement:REQ-03"
+      ],
+      "title": "Bench pop-up test fails: stop distance 0.7 m at 6 km/h",
+      "url": "https://github.com/fictional-org/kerbside-robot/issues/41"
+    }
+  ],
+  "counts": {
+    "calibration": 6,
+    "document": 4,
+    "evidence": 2,
+    "hazard": 6,
+    "issue": 5,
+    "part": 8,
+    "requirement": 7,
+    "robot": 3,
+    "safety_case": 1,
+    "test_run": 9
+  },
+  "decisions": [
+    {
+      "by": "project-lead",
+      "decision": "go",
+      "event_id": "ev-ff57b8c93cfc4044eaed776e",
+      "evidence_digest": "2287315cc7e00afa69b510a11dacfbcd",
+      "from": "requirements",
+      "gate": "build-start",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "build",
+      "ts": "2026-09-15T16:00:00+00:00"
+    },
+    {
+      "by": "project-lead",
+      "decision": "go",
+      "event_id": "ev-e67f15720b57e3be58c97669",
+      "evidence_digest": "574c9b0a35f6d8c4cc7f10b50c566eba",
+      "from": "build",
+      "gate": "bench-start",
+      "now_blocking": [
+        "sim-evidence"
+      ],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": true,
+      "to": "bench",
+      "ts": "2027-01-20T16:00:00+00:00"
+    }
+  ],
+  "events": 68,
+  "firmware_drift": {
+    "main": {
+      "1.4.1": [
+        "kp-03"
+      ],
+      "1.5.0": [
+        "kp-01",
+        "kp-02"
+      ]
+    }
+  },
+  "fleet": [
+    {
+      "calibrations": {
+        "camera_intrinsics": {
+          "ok": true,
+          "performed_on": "2027-02-02",
+          "ref": "calibration:CAL-102",
+          "result": "pass",
+          "valid_until": "2027-08-02"
+        },
+        "imu": {
+          "ok": true,
+          "performed_on": "2027-02-02",
+          "ref": "calibration:CAL-101",
+          "result": "pass",
+          "valid_until": "2027-05-02"
+        }
+      },
+      "firmware": {
+        "main": "1.5.0",
+        "motor": "0.9.2"
+      },
+      "robot": "kp-01",
+      "status": "bench"
+    },
+    {
+      "calibrations": {
+        "camera_intrinsics": {
+          "ok": true,
+          "performed_on": "2027-02-03",
+          "ref": "calibration:CAL-104",
+          "result": "pass",
+          "valid_until": "2027-08-03"
+        },
+        "imu": {
+          "ok": true,
+          "performed_on": "2027-02-03",
+          "ref": "calibration:CAL-103",
+          "result": "pass",
+          "valid_until": "2027-05-03"
+        }
+      },
+      "firmware": {
+        "main": "1.5.0",
+        "motor": "0.9.2"
+      },
+      "robot": "kp-02",
+      "status": "bench"
+    },
+    {
+      "calibrations": {
+        "camera_intrinsics": {
+          "ok": true,
+          "performed_on": "2027-02-04",
+          "ref": "calibration:CAL-106",
+          "result": "pass",
+          "valid_until": "2027-08-04"
+        },
+        "imu": {
+          "ok": false,
+          "performed_on": "2026-11-14",
+          "ref": "calibration:CAL-105",
+          "result": "pass",
+          "valid_until": "2027-02-14"
+        }
+      },
+      "firmware": {
+        "main": "1.4.1",
+        "motor": "0.9.2"
+      },
+      "robot": "kp-03",
+      "status": "bench"
+    }
+  ],
+  "hazards": {
+    "open_by_severity": {
+      "high": 1,
+      "medium": 1
+    },
+    "total": 6
+  },
+  "name": "Kerbside delivery pilot",
+  "next_gates": [
+    {
+      "advisory_failing": [
+        "one-firmware"
+      ],
+      "blocking": [
+        "safety-case-approved",
+        "no-open-high-hazards",
+        "imu-calibrated",
+        "bench-evidence",
+        "sim-evidence"
+      ],
+      "from": "bench",
+      "gate": "field-test",
+      "missing": {
+        "bench-evidence": "1 of 4 requirement lack test_run with stage=bench, result=pass, evidence present",
+        "imu-calibrated": "1 of 3 robot lack calibration with type=imu, result=pass, valid_until >= 2027-03-01",
+        "no-open-high-hazards": "1 hazard with severity in [high, critical], status=open must be resolved",
+        "one-firmware": "firmware.main differs across robot: 2 values",
+        "safety-case-approved": "need at least 1 safety_case with status=approved; found 0",
+        "sim-evidence": "1 of 4 requirement lack test_run with stage=sim, result=pass, evidence present"
+      },
+      "passed": false,
+      "title": "Start supervised field testing",
+      "to": "field",
+      "waived": []
+    }
+  ],
+  "phase": "bench",
+  "problems": [],
+  "procurement": {
+    "critical_path_days": 70,
+    "critical_path_part": "part:KP-LS-07",
+    "late": [
+      {
+        "critical": false,
+        "days_late": 39,
+        "needed_by": "2027-04-01",
+        "projected": "2027-05-10",
+        "ref": "part:KP-LS-07",
+        "status": "not_ordered",
+        "title": "Weatherproof lid seal"
+      },
+      {
+        "critical": false,
+        "days_late": 11,
+        "needed_by": "2027-03-15",
+        "projected": "2027-03-26",
+        "ref": "part:KP-MT-06",
+        "status": "ordered",
+        "title": "Spare drive motor (pilot spares)"
+      }
+    ],
+    "open": 2
+  },
+  "project": "kerbside-pilot",
+  "requirements": {
+    "by_status": {
+      "approved": 7
+    },
+    "total": 7
+  },
+  "sources": {
+    "bom": "2027-03-01T08:00:00+00:00",
+    "calibrations": "2027-03-01T08:00:00+00:00",
+    "docs": "2027-03-01T08:00:00+00:00",
+    "manual": "2027-01-20T16:00:00+00:00",
+    "robots": "2027-03-01T08:00:00+00:00",
+    "tests": "2027-03-01T08:00:00+00:00",
+    "tracker": "2027-02-27T17:30:00+00:00"
+  },
+  "tests": {
+    "by_stage": {
+      "bench": {
+        "fail": 1,
+        "pass": 4
+      },
+      "sim": {
+        "pass": 4
+      }
+    },
+    "failing_latest": [
+      {
+        "requirement": "requirement:REQ-03",
+        "stage": "bench",
+        "test_run": "test_run:BEN-032"
+      }
+    ]
+  }
+}

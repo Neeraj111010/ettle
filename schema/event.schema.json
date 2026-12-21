@@ -1,0 +1,97 @@
+{
+  "additionalProperties": false,
+  "description": "One recorded fact. Append-only: never edited, never deleted.",
+  "properties": {
+    "actor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Actor"
+    },
+    "data": {
+      "additionalProperties": true,
+      "title": "Data",
+      "type": "object"
+    },
+    "id": {
+      "default": "",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "locator": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Locator"
+    },
+    "object_id": {
+      "title": "Object Id",
+      "type": "string"
+    },
+    "op": {
+      "enum": [
+        "upsert",
+        "retire",
+        "decide"
+      ],
+      "title": "Op",
+      "type": "string"
+    },
+    "project": {
+      "title": "Project",
+      "type": "string"
+    },
+    "source": {
+      "default": "manual",
+      "title": "Source",
+      "type": "string"
+    },
+    "source_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Key"
+    },
+    "ts": {
+      "format": "date-time",
+      "title": "Ts",
+      "type": "string"
+    },
+    "v": {
+      "default": 1,
+      "title": "V",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ts",
+    "project",
+    "op",
+    "kind",
+    "object_id"
+  ],
+  "title": "Event",
+  "type": "object"
+}

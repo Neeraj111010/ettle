@@ -1,0 +1,10 @@
+{
+  "name": "ettle",
+  "version": "0.1.0",
+  "description": "Robotics project lifecycle as code: requirements, hazards, tests, calibrations and go/no-go gates in your git repo. Read tools, gate checks and propose-only write tools over MCP, plus an Agent Skill.",
+  "author": { "name": "the Darg Labs contributors", "url": "https://github.com/darg-labs" },
+  "homepage": "https://github.com/darg-labs/ettle",
+  "repository": "https://github.com/darg-labs/ettle",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["robotics", "safety-case", "gates", "hazard-log", "calibration", "mcp"]
+}

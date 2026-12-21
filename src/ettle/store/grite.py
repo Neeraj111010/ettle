@@ -22,8 +22,9 @@ import os
 import re
 import shutil
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from ettle.errors import EttleError
 from ettle.model import digest
