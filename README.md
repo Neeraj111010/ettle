@@ -4,6 +4,8 @@
 
 [![CI](https://github.com/darg-labs/ettle/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/ettle/actions/workflows/ci.yml)
 [![Licence: MIT OR Apache-2.0](https://img.shields.io/badge/licence-MIT%20OR%20Apache--2.0-blue.svg)](#licence)
+[![Latest release](https://img.shields.io/github/v/release/darg-labs/ettle?include_prereleases&sort=semver)](https://github.com/darg-labs/ettle/releases)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/darg-labs/ettle/badge)](https://scorecard.dev/viewer/?uri=github.com/darg-labs/ettle)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
 [Quickstart](#quickstart) · [What doesn't work yet](#what-doesnt-work-yet) · [Roadmap](ROADMAP.md) · [Design](docs/design.md) · [Contributing](CONTRIBUTING.md) · [Discussions](https://github.com/orgs/darg-labs/discussions)
