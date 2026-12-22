@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="t d">
-<title id="t">ettle</title><desc id="d">ettle: robotics project state in your git repository, with go/no-go gates checked against recorded evidence. A robot moves along the lifecycle from requirements through build and bench; the gate into field testing holds while its evidence checklist is incomplete.</desc>
+<title id="t">ettle</title><desc id="d">ettle: the project and system-integration record of a robotics programme, with go/no-go gates checked across subsystems against recorded evidence. A robot moves along the lifecycle from requirements through build and bench; the gate into field testing holds while its evidence checklist is incomplete.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1020"/><stop offset="0.55" stop-color="#111a33"/><stop offset="1" stop-color="#1a1530"/></linearGradient>
 <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb547" stop-opacity="0.9"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></radialGradient>
@@ -99,9 +99,9 @@
 <circle cx="342" cy="110" r="31" fill="url(#lgam)"/>
 </svg>
 <text class="brand" x="112" y="55">DARG LABS</text>
-<text class="tag" x="64" y="112">ROBOTICS LIFECYCLE · EVIDENCE GATES · CLI + MCP</text>
+<text class="tag" x="64" y="112">PROJECTS · INTERFACES · EVIDENCE GATES · CLI + MCP</text>
 <text class="title" x="60" y="186">ettle</text>
-<text class="sub" x="64" y="228">Robotics project state in your git repo,</text>
-<text class="sub" x="64" y="258">with gates checked against recorded evidence.</text>
+<text class="sub" x="64" y="228">Every project of a robotics programme,</text>
+<text class="sub" x="64" y="258">with gates checked across subsystems.</text>
 <text class="def" x="64" y="312">ettle (Scots), v. to aim, to intend, to plan.</text>
 </svg>

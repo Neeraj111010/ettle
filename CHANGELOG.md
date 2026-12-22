@@ -11,6 +11,22 @@ version may change the event format or the CLI.
 
 - OpenSSF Scorecard workflow, Dependabot for GitHub Actions and pip, and
   GitHub Actions pinned to full commit SHAs.
+- Batch imports of what a coding agent reads with its own connectors: the
+  `propose_batch` MCP tool and `ettle import <project> --file`. A batch is
+  checked as a whole, keeps only what changed, is approved as one proposal, and
+  every record keeps its source (`provenance`, shown by `show`, `log`,
+  `proposals show` and the audit log). Recipes in `docs/agent-connectors.md`
+  and the Agent Skill.
+- `interface` records for what passes between subsystems (#33).
+- Gates that span projects: the `projects` check and a `project:` scope on any
+  object check; cross-project references `project/kind:id` (#34).
+- `ettle status --all` and the `programme_status` MCP tool: every project of a
+  programme at once (#36). Projects can state a `role` and `depends_on`;
+  `ettle doctor` reports dependency cycles.
+- worldir and graith importers and connectors, and the `propose_import` MCP
+  tool (#29, #30).
+- `subsystem` and `system-integration` gate templates, and the
+  `robot-cell-programme` example.
 
 ## [0.1.0] - 2026-12-22
 

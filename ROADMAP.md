@@ -31,12 +31,7 @@ and the other Darg Labs projects are on the
 - Recipe: turn test reports posted in a chat channel into proposed test runs and evidence ([#26](https://github.com/darg-labs/ettle/issues/26)).
 - Read ROS 2 bag metadata natively, offline, as dataset records ([#27](https://github.com/darg-labs/ettle/issues/27)).
 - Read Kalibr and ROS camera_calibration result files natively as calibration records ([#28](https://github.com/darg-labs/ettle/issues/28)).
-- Import worldir cell requirements and DFM findings as requirements and evidence ([#29](https://github.com/darg-labs/ettle/issues/29)).
-- Import graith evaluation receipts as sim test runs, models and evidence ([#30](https://github.com/darg-labs/ettle/issues/30)).
 - Recipe: map LeRobot datasets and models on the Hugging Face Hub to dataset and model records ([#31](https://github.com/darg-labs/ettle/issues/31)).
-- Record interface-control agreements between subsystems ([#33](https://github.com/darg-labs/ettle/issues/33)).
-- Let gate items check other projects, for cross-project gates and dependencies ([#34](https://github.com/darg-labs/ettle/issues/34)).
-- Roll up status across every project in a programme ([#36](https://github.com/darg-labs/ettle/issues/36)).
 - Red-team the propose-only boundary between agents and the record ([#38](https://github.com/darg-labs/ettle/issues/38)).
 
 ## Later

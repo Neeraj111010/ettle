@@ -3,8 +3,13 @@
 This folder is the Claude Code plugin for [ettle](../../README.md). It adds:
 
 - the `ettle` MCP server (`ettle mcp`, stdio): read tools such as `status`,
-  `gate_check` and `query`, plus propose-only write tools;
-- the `ettle` Agent Skill, which tells Claude when and how to use them.
+  `gate_check`, `query` and `programme_status` (every project at once), plus
+  propose-only write tools, among them `propose_batch` for records Claude read
+  with its other connectors (Jira, Google Drive, Confluence, GitHub, Slack) and
+  `propose_import` for worldir and graith outputs;
+- the `ettle` Agent Skill, which tells Claude when and how to use them, and how
+  to map what it reads elsewhere into ettle records without inventing fields
+  (more in [docs/agent-connectors.md](../../docs/agent-connectors.md)).
 
 The `ettle` command must be on your `PATH` first (see the main README). Then:
 

@@ -1,7 +1,7 @@
 {
   "name": "ettle",
   "version": "0.1.0",
-  "description": "Robotics project lifecycle as code: requirements, hazards, tests, calibrations and go/no-go gates in your git repo. Read tools, gate checks and propose-only write tools over MCP, plus an Agent Skill.",
+  "description": "Project and system-integration hub for robotics programmes: requirements, interfaces, hazards, tests and go/no-go gates across projects in your git repo. Read tools, programme status, gate checks and propose-only writes (including batch imports of what Claude reads with its other connectors) over MCP, plus an Agent Skill.",
   "author": { "name": "the Darg Labs contributors", "url": "https://github.com/darg-labs" },
   "homepage": "https://github.com/darg-labs/ettle",
   "repository": "https://github.com/darg-labs/ettle",

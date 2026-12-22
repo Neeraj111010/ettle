@@ -1,7 +1,7 @@
 [project]
 name = "ettle"
 version = "0.1.0"
-description = "Typed, git-native project state for robotics: an event log, lifecycle objects, evidence-backed go/no-go gates, and an MCP server for agents."
+description = "The project and system-integration hub for robotics programmes: typed, git-native state per project, interfaces, evidence-backed gates that span projects, and imports through coding agents' connectors."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"

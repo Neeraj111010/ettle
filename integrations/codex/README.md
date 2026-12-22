@@ -19,7 +19,11 @@ Codex reads `AGENTS.md` and talks to MCP servers listed in `~/.codex/config.toml
    your `AGENTS.md` yourself.
 
 Codex can then answer "can we start field testing?" with the `gate_check` tool,
-or with `ettle gate check <project> --to field --json` in a shell.
+or with `ettle gate check <project> --to field --json` in a shell, and "where is
+the whole programme?" with `programme_status` or `ettle status --all --json`.
+Records Codex reads with its other MCP servers go in through `propose_batch`
+(or `ettle import <project> --file records.jsonl`), with their source; see
+[docs/agent-connectors.md](../../docs/agent-connectors.md).
 
 Agents can only propose changes. Approval (`ettle proposals approve`) needs an
 interactive terminal, so a sandboxed Codex run cannot approve its own proposals
