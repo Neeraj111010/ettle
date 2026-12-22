@@ -48,6 +48,22 @@ jobs:
       - name: Example re-sync is a no-op
         run: |
           ettle --root examples/delivery-pilot sync kerbside-pilot --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin)['data']; assert d['would_write']==0, d"
+      - name: Programme example cross-project gate fails with explanations (exit 7)
+        run: |
+          set +e
+          ettle --root examples/robot-cell-programme gate check system-integration --to field --exit-code
+          test $? -eq 7
+      - name: Programme example re-sync is a no-op
+        run: |
+          for p in cell-hardware pick-skill fleet-ops system-integration; do
+            ettle --root examples/robot-cell-programme sync "$p" --dry-run --json | python -c "import json,sys; d=json.load(sys.stdin)['data']; assert d['would_write']==0, d"
+          done
+      - name: Re-importing an unchanged batch queues nothing
+        run: |
+          ettle --root examples/robot-cell-programme import fleet-ops --file examples/robot-cell-programme/projects/fleet-ops/imports/jira-ops-2027-03-01.records.json --dry-run --json \
+            | python -c "import json,sys; d=json.load(sys.stdin)['data']; assert d['proposal'] is None and d['unchanged']==5, d"
+      - name: Programme roll-up
+        run: ettle --root examples/robot-cell-programme status --all
 
   plugin:
     name: Claude Code plugin manifest
