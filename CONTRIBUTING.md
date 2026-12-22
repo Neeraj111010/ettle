@@ -40,6 +40,22 @@ ettle is about evidence, so its own claims have to be checkable.
   change the record without a person's approval.
 - **No real project data** in examples, fixtures or tests. Invent it.
 
+## Where to start
+
+New to ettle? Pick an issue from one of these lists; each names the files involved and what "done" means. Agent-connector recipes (a Skill section, a mapping doc and a test fixture) are a good first contribution if you know a tool your team already uses.
+
+- **[Good first issues](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**: small, self-contained, with the files to read named in the issue. Across every Darg Labs repository: [org-wide search](https://github.com/issues?q=is%3Aissue+is%3Aopen+org%3Adarg-labs+label%3A%22good+first+issue%22).
+- **[Help wanted](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)**: larger pieces where outside expertise (robotics, simulation, hardware) helps most.
+- **[Research](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22research%22)** and **[benchmark](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22benchmark%22)** issues: each states what to measure and keeps a sealed split for the final run.
+- **By track.** Every issue carries exactly one `track:` label, so you can follow the area you know:
+  [`track: robot-learning`](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22track%3A+robot-learning%22) (RL and imitation-learning environments, learners and baselines),
+  [`track: robot-safety`](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22track%3A+robot-safety%22) (shields, formal methods, rules and safety benchmarks),
+  [`track: fleets-and-ops`](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22track%3A+fleets-and-ops%22) (warehouses, fleets, scheduling and operations),
+  [`track: robotics-integration`](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22track%3A+robotics-integration%22) (ROS 2, LeRobot, hardware, CAD and simulator adapters),
+  [`track: benchmarks-and-data`](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22track%3A+benchmarks-and-data%22) (sealed evaluation, datasets, baselines, receipts and licensing),
+  [`track: curation`](https://github.com/darg-labs/ettle/issues?q=is%3Aissue+is%3Aopen+label%3A%22track%3A+curation%22) (no-code: docs review, lists, dataset and licence checks).
+  The same labels are used in every Darg Labs repository; see the [roadmap board](https://github.com/orgs/darg-labs/projects/1) and the [track threads](https://github.com/orgs/darg-labs/discussions/9).
+
 ## Claiming an issue
 
 Comment on the issue to say you are taking it, so two people do not do the
