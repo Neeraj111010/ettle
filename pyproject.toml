@@ -26,7 +26,7 @@ ettle = "ettle.cli:main"
 Repository = "https://github.com/darg-labs/ettle"
 
 [build-system]
-requires = ["hatchling>=1.26"]
+requires = ["hatchling>=1.27"]  # 1.27: PEP 639 license-files
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]

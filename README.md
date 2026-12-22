@@ -335,7 +335,19 @@ the [track threads](https://github.com/orgs/darg-labs/discussions/9).
 
 ## Licence
 
-MIT OR Apache-2.0, at your option: [LICENSE-MIT](LICENSE-MIT),
-[LICENSE-APACHE](LICENSE-APACHE). Copyright the Darg Labs contributors.
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+  <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option. Copyright (c) 2026 the Darg Labs contributors.
+
+The example programmes under [`examples/`](examples) and the test fixtures are
+released under the same terms as the code.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.
 
 <sub>A Darg Labs project · Scotland, UK · <a href="https://github.com/darg-labs">github.com/darg-labs</a></sub>

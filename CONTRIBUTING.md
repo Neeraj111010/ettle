@@ -70,8 +70,10 @@ come with pointers.
 - Add tests for new behaviour, and say in the PR how you tested.
 - Use British spelling and plain words in docs.
 
-There is no CLA and no DCO sign-off. By contributing you agree that your
-contribution is licensed under the repository's licence, MIT OR Apache-2.0.
+There is no CLA and no DCO sign-off. Unless you explicitly state otherwise, any
+contribution intentionally submitted for inclusion in the work by you, as defined
+in the Apache-2.0 license, shall be dual licensed under MIT OR Apache-2.0, as in
+the [README](README.md#licence), without any additional terms or conditions.
 
 ## Code of conduct
 
