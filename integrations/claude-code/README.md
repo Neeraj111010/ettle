@@ -13,8 +13,7 @@ The `ettle` command must be on your `PATH` first (see the main README). Then:
 ```
 
 or, from a shell: `claude plugin marketplace add darg-labs/ettle` and
-`claude plugin install ettle@ettle`. The repository is private for now, so
-installing needs read access to it (`gh auth login && gh auth setup-git`).
+`claude plugin install ettle@ettle`.
 
 Agents can only propose changes. To stop Claude approving its own proposals
 from a shell, add this to your project's `.claude/settings.json`:

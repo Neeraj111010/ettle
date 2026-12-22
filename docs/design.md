@@ -406,11 +406,11 @@ And with other Darg Labs projects:
   its seeded runs can be `test_run`s at stage `sim` for fleet projects.
 - [rus](https://github.com/darg-labs/rus), the robotics runtime: its
   shield-checked plan traces are bench and field evidence.
-- **graith** (skill bundles with evaluation receipts; private): a graith
-  bundle's evaluation receipts map onto `model` and `evidence` objects, so a
-  gate could require "the deployed skill bundle's receipts pass". Do not link
-  it or name it anywhere else until it is public (see
-  [LAUNCH-CHECKLIST.md](LAUNCH-CHECKLIST.md)).
+- [graith](https://github.com/darg-labs/graith), skill bundles with
+  evaluation receipts: a bundle's receipts map onto `model` and `evidence`
+  objects, so a gate could require "the deployed skill bundle's receipts
+  pass". An importer is on the roadmap
+  ([#30](https://github.com/darg-labs/ettle/issues/30)).
 
 ## 11. Non-goals for v0
 
