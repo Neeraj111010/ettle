@@ -1,0 +1,60 @@
+# Gates for one subsystem project of a robotics programme (the cell hardware, a
+# robot skill, fleet operations, ...): design it, build it, prove it on the
+# bench, then release it to system integration. The integration project's gates
+# can require every subsystem's bench-exit gate to pass.
+#
+# A starting point written for ettle, not a reproduction of any standard. Edit
+# it to fit the subsystem. Items marked waivable: false can never be waived.
+
+phases: [design, build, bench, released]
+
+gates:
+  - id: build-start
+    from: design
+    to: build
+    title: Start building the subsystem
+    requires:
+      - id: must-requirements-approved
+        say: Every must-have requirement is approved
+        all: {kind: requirement, where: {priority: must}, require: {status: [approved, verified]}, min: 1}
+      - id: hazards-identified
+        say: A first hazard log exists
+        exists: {kind: hazard, min: 1}
+
+  - id: bench-start
+    from: build
+    to: bench
+    title: Start bench testing
+    requires:
+      - id: sim-evidence
+        say: Every must-have requirement verified in sim has a passing sim test with evidence
+        each:
+          kind: requirement
+          where: {priority: must, verification: {contains: sim}}
+          has: {kind: test_run, via: requirements, where: {stage: sim, result: pass, evidence: {nonempty: true}}}
+      - id: parts-received
+        say: Every critical part has arrived
+        all: {kind: part, where: {critical: true}, require: {status: received}}
+
+  - id: bench-exit
+    from: bench
+    to: released
+    title: Release the subsystem to system integration
+    requires:
+      - id: bench-evidence
+        say: Every must-have requirement verified on the bench has a passing bench test with evidence
+        each:
+          kind: requirement
+          where: {priority: must, verification: {contains: bench}}
+          min: 1
+          has: {kind: test_run, via: requirements, where: {stage: bench, result: pass, evidence: {nonempty: true}}}
+      - id: no-open-high-hazards
+        say: No high or critical hazard is still open
+        waivable: false
+        none: {kind: hazard, where: {severity: [high, critical], status: open}}
+      - id: no-blocked-issues
+        say: No open issue is blocked
+        none: {kind: issue, where: {state: open, blocked: true}}
+      - id: dfm-clear
+        say: The latest DFM report on the product has no blocking finding
+        all: {kind: evidence, where: {type: dfm_report}, require: {blocking: 0}, min: 1}

@@ -1,0 +1,45 @@
+{
+ "spreadsheetId": "1SheetIdExample0123456789",
+ "title": "Arm cell BOM",
+ "webViewLink": "https://docs.google.com/spreadsheets/d/1SheetIdExample0123456789/edit",
+ "range": "BOM!A1:G4",
+ "majorDimension": "ROWS",
+ "values": [
+  [
+   "Part No",
+   "Description",
+   "Qty",
+   "Vendor",
+   "Lead time (weeks)",
+   "Status",
+   "Need by"
+  ],
+  [
+   "AC-ARM-01",
+   "Six-axis arm",
+   "1",
+   "Example Arms",
+   "12",
+   "PO placed",
+   "2027-04-01"
+  ],
+  [
+   "AC-GRP-02",
+   "Vacuum gripper",
+   "2",
+   "Example Grippers",
+   "4",
+   "Delivered",
+   "2027-03-01"
+  ],
+  [
+   "AC-CAM-03",
+   "Wrist camera",
+   "1",
+   "Example Vision",
+   "6",
+   "",
+   "2027-03-15"
+  ]
+ ]
+}

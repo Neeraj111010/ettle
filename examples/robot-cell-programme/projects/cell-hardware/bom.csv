@@ -1,0 +1,6 @@
+Part No,Description,Qty,Vendor,Lead time (weeks),Status,Ordered,ETA,Need by,Critical
+BC-ARM-01,SCARA arm with controller,1,Example Arm Supply,10,Received,2026-11-02,,2027-01-20,yes
+BC-DRV-02,Electric screwdriver with torque feedback,1,Example Tools,6,Received,2026-11-02,,2027-01-20,yes
+BC-FIX-03,Fixture plate (machined),1,Example Machining,4,Received,2026-11-20,,2027-01-20,yes
+BC-LC-04,Safety light curtain,1,Example Safety,5,Received,2026-11-02,,2027-01-20,yes
+BC-FDR-05,Screw feeder,1,Example Tools,8,Ordered,2026-12-01,2027-03-20,2027-04-01,no

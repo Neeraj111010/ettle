@@ -1,0 +1,109 @@
+{
+  "as_of": "2027-03-01",
+  "attention": [
+    {
+      "level": "medium",
+      "ref": "test_run:BEN-S01",
+      "what": "latest bench test of requirement:SK-03 failed"
+    }
+  ],
+  "blocked": [],
+  "counts": {
+    "document": 2,
+    "evidence": 1,
+    "hazard": 2,
+    "requirement": 3,
+    "test_run": 2
+  },
+  "decisions": [
+    {
+      "by": "skill-lead",
+      "decision": "go",
+      "event_id": "ev-408f47227af22f3a78680347",
+      "evidence_digest": "335357403c606a4455b37e8535a45e0c",
+      "from": "design",
+      "gate": "build-start",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "build",
+      "ts": "2027-01-13T16:30:00+00:00"
+    },
+    {
+      "by": "skill-lead",
+      "decision": "go",
+      "event_id": "ev-db6d213e390f34812268d0ef",
+      "evidence_digest": "2269378302ffa221f982c8e0e4108e5e",
+      "from": "build",
+      "gate": "bench-start",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "bench",
+      "ts": "2027-02-03T16:00:00+00:00"
+    }
+  ],
+  "events": 12,
+  "firmware_drift": {},
+  "fleet": [],
+  "hazards": {
+    "open_by_severity": {},
+    "total": 2
+  },
+  "name": "Bracket assembly skill",
+  "next_gates": [
+    {
+      "advisory_failing": [],
+      "blocking": [
+        "bench-evidence"
+      ],
+      "from": "bench",
+      "gate": "bench-exit",
+      "missing": {
+        "bench-evidence": "1 of 1 requirement lack test_run with stage=bench, result=pass, evidence present"
+      },
+      "passed": false,
+      "title": "Release the subsystem to system integration",
+      "to": "released",
+      "waived": []
+    }
+  ],
+  "phase": "bench",
+  "problems": [],
+  "procurement": {
+    "critical_path_days": 0,
+    "critical_path_part": null,
+    "late": [],
+    "open": 0
+  },
+  "project": "pick-skill",
+  "requirements": {
+    "by_status": {
+      "approved": 3
+    },
+    "total": 3
+  },
+  "sources": {
+    "docs": "2027-01-11T09:00:00+00:00",
+    "import:graith": "2027-02-02T11:00:00+00:00",
+    "manual": "2027-02-03T16:00:00+00:00",
+    "tests": "2027-02-25T09:00:00+00:00"
+  },
+  "tests": {
+    "by_stage": {
+      "bench": {
+        "fail": 1
+      },
+      "sim": {
+        "pass": 1
+      }
+    },
+    "failing_latest": [
+      {
+        "requirement": "requirement:SK-03",
+        "stage": "bench",
+        "test_run": "test_run:BEN-S01"
+      }
+    ]
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "as_of": "2027-03-01",
+  "attention": [
+    {
+      "level": "high",
+      "project": "system-integration",
+      "ref": "system-integration/hazard:HZ-02",
+      "what": "open high hazard: The console restarts a cell that an operator stopped at the cell"
+    },
+    {
+      "level": "medium",
+      "project": "fleet-ops",
+      "ref": "fleet-ops/issue:OPS-11",
+      "what": "blocked: Provision the site network VLAN for the cell controllers"
+    },
+    {
+      "level": "medium",
+      "project": "pick-skill",
+      "ref": "pick-skill/test_run:BEN-S01",
+      "what": "latest bench test of requirement:SK-03 failed"
+    }
+  ],
+  "attention_total": 3,
+  "cross_project_gates": [
+    {
+      "blocking": [
+        "subsystems-released",
+        "interfaces-verified",
+        "no-open-high-hazards"
+      ],
+      "depends_on": [
+        "cell-hardware",
+        "fleet-ops",
+        "pick-skill"
+      ],
+      "from": "integration",
+      "gate": "system-field-test",
+      "passed": false,
+      "project": "system-integration",
+      "to": "field"
+    },
+    {
+      "blocking": [
+        "field-evidence",
+        "subsystem-releases-hold",
+        "no-open-hazards"
+      ],
+      "depends_on": [
+        "cell-hardware",
+        "fleet-ops",
+        "pick-skill"
+      ],
+      "from": "field",
+      "gate": "operation-go",
+      "passed": false,
+      "project": "system-integration",
+      "to": "operation"
+    }
+  ],
+  "interfaces": {
+    "all": [
+      {
+        "a": "pick-skill",
+        "b": "cell-hardware",
+        "exchanges": [
+          "joint targets at 250 Hz",
+          "screwdriver start and torque-reached",
+          "light-curtain state"
+        ],
+        "owner": "integration-lead",
+        "project": "system-integration",
+        "ref": "system-integration/interface:IF-01",
+        "status": "verified",
+        "title": "Skill to cell motion and driver control",
+        "type": "software"
+      },
+      {
+        "a": "fleet-ops",
+        "b": "pick-skill",
+        "exchanges": [
+          "job order (bracket count",
+          "due time)",
+          "job result and cycle time"
+        ],
+        "owner": "integration-lead",
+        "project": "system-integration",
+        "ref": "system-integration/interface:IF-02",
+        "status": "implemented",
+        "title": "Job orders between the fleet console and the skill",
+        "type": "data"
+      },
+      {
+        "a": "cell-hardware",
+        "b": "fleet-ops",
+        "exchanges": [
+          "console stop to the cell safety relay",
+          "cell state to the console",
+          "400 V 16 A supply"
+        ],
+        "owner": "safety-lead",
+        "project": "system-integration",
+        "ref": "system-integration/interface:IF-03",
+        "status": "agreed",
+        "title": "Stop chain and power between the cell and the site",
+        "type": "safety"
+      }
+    ],
+    "by_status": {
+      "agreed": 1,
+      "implemented": 1,
+      "verified": 1
+    },
+    "not_verified": [
+      {
+        "a": "fleet-ops",
+        "b": "pick-skill",
+        "exchanges": [
+          "job order (bracket count",
+          "due time)",
+          "job result and cycle time"
+        ],
+        "owner": "integration-lead",
+        "project": "system-integration",
+        "ref": "system-integration/interface:IF-02",
+        "status": "implemented",
+        "title": "Job orders between the fleet console and the skill",
+        "type": "data"
+      },
+      {
+        "a": "cell-hardware",
+        "b": "fleet-ops",
+        "exchanges": [
+          "console stop to the cell safety relay",
+          "cell state to the console",
+          "400 V 16 A supply"
+        ],
+        "owner": "safety-lead",
+        "project": "system-integration",
+        "ref": "system-integration/interface:IF-03",
+        "status": "agreed",
+        "title": "Stop chain and power between the cell and the site",
+        "type": "safety"
+      }
+    ],
+    "total": 3
+  },
+  "programme": "Bracket cell programme",
+  "projects": [
+    {
+      "as_of": "2027-03-01",
+      "attention": {},
+      "counts": {
+        "document": 2,
+        "evidence": 2,
+        "hazard": 2,
+        "part": 5,
+        "requirement": 6,
+        "test_run": 4
+      },
+      "critical_path": {
+        "critical_path_days": 19,
+        "critical_path_part": "part:BC-FDR-05",
+        "late_parts": 0
+      },
+      "depends_on": [],
+      "name": "Bracket cell hardware",
+      "next_gates": [],
+      "open_proposals": 0,
+      "phase": "released",
+      "project": "cell-hardware",
+      "role": "subsystem",
+      "stale_decisions": []
+    },
+    {
+      "as_of": "2027-03-01",
+      "attention": {
+        "medium": 1
+      },
+      "counts": {
+        "document": 1,
+        "hazard": 1,
+        "issue": 3,
+        "requirement": 2,
+        "test_run": 2
+      },
+      "critical_path": {
+        "critical_path_days": 0,
+        "critical_path_part": null,
+        "late_parts": 0
+      },
+      "depends_on": [],
+      "name": "Cell fleet operations",
+      "next_gates": [
+        {
+          "blocking": [
+            "no-blocked-issues"
+          ],
+          "gate": "bench-exit",
+          "passed": false,
+          "to": "released"
+        }
+      ],
+      "open_proposals": 0,
+      "phase": "bench",
+      "project": "fleet-ops",
+      "role": "subsystem",
+      "stale_decisions": []
+    },
+    {
+      "as_of": "2027-03-01",
+      "attention": {
+        "medium": 1
+      },
+      "counts": {
+        "document": 2,
+        "evidence": 1,
+        "hazard": 2,
+        "requirement": 3,
+        "test_run": 2
+      },
+      "critical_path": {
+        "critical_path_days": 0,
+        "critical_path_part": null,
+        "late_parts": 0
+      },
+      "depends_on": [],
+      "name": "Bracket assembly skill",
+      "next_gates": [
+        {
+          "blocking": [
+            "bench-evidence"
+          ],
+          "gate": "bench-exit",
+          "passed": false,
+          "to": "released"
+        }
+      ],
+      "open_proposals": 0,
+      "phase": "bench",
+      "project": "pick-skill",
+      "role": "subsystem",
+      "stale_decisions": []
+    },
+    {
+      "as_of": "2027-03-01",
+      "attention": {
+        "high": 1
+      },
+      "counts": {
+        "document": 4,
+        "hazard": 2,
+        "interface": 3,
+        "requirement": 2,
+        "safety_case": 1
+      },
+      "critical_path": {
+        "critical_path_days": 0,
+        "critical_path_part": null,
+        "late_parts": 0
+      },
+      "depends_on": [
+        "cell-hardware",
+        "fleet-ops",
+        "pick-skill"
+      ],
+      "name": "Bracket cell system integration",
+      "next_gates": [
+        {
+          "blocking": [
+            "subsystems-released",
+            "interfaces-verified",
+            "no-open-high-hazards"
+          ],
+          "gate": "system-field-test",
+          "passed": false,
+          "to": "field"
+        }
+      ],
+      "open_proposals": 1,
+      "phase": "integration",
+      "project": "system-integration",
+      "role": "integration",
+      "stale_decisions": []
+    }
+  ]
+}

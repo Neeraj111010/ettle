@@ -118,8 +118,9 @@ def cmd_new(a) -> tuple[Any, str]:
     gates_src = template(f"gates/{a.template}.yaml")
     phases = yaml.safe_load(gates_src)["phases"]
     (d / "gates.yaml").write_text(gates_src)
+    role = f"role: {a.role}\n" if a.role else ""
     (d / "project.yaml").write_text(
-        f"name: {json.dumps(a.name or a.slug)}\nphase: {phases[0]}\ngates: gates.yaml\n"
+        f"name: {json.dumps(a.name or a.slug)}\n{role}phase: {phases[0]}\ngates: gates.yaml\n"
         "sources:\n  - {name: docs, type: docs, path: docs}\n  # - {name: bom, type: bom, path: bom.csv}\n"
         "  # - {name: tracker, type: github, repo: owner/name}\n"
     )
@@ -152,6 +153,20 @@ def cmd_record(a):
 
 def cmd_status(a):
     ws = Workspace.find(a.root)
+    if a.all or not a.project:
+        if a.project:
+            raise EttleError("invalid_args", "give a project or --all, not both")
+        if not a.all:
+            raise EttleError("invalid_args", "status needs a project, or --all for every project")
+        from ettle.programme import render_programme
+
+        data = ops.programme_status(ws, a.as_of, a.limit)
+        if a.write:
+            sd = ws.root / "state"
+            sd.mkdir(exist_ok=True)
+            (sd / "programme.json").write_text(json.dumps(data, indent=2, sort_keys=True, default=str) + "\n")
+            (sd / "programme.md").write_text(render_programme(data))
+        return data, render_programme(data)
     data = ops.status(ws, a.project, a.as_of)
     if a.write:
         sd = ws.project_dir(a.project) / "state"
@@ -218,10 +233,45 @@ def cmd_show(a):
     return data, yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
 
 
+def _prov(e: dict) -> str:
+    p = e.get("provenance")
+    if not p:
+        return ""
+    return f" [from {p.get('connector')} {p.get('record_uri') or p.get('uri')}, read {str(p.get('retrieved_at'))[:16]}]"
+
+
 def cmd_log(a):
     data = ops.log(Workspace.find(a.root), a.project, a.limit, a.kind, a.since)
-    lines = [f"{e['ts'][:19]} {e['op']:7} {e['kind']}:{e['object_id']}  ({e.get('source_key') or e['source']}{', ' + e['actor'] if e.get('actor') else ''})" for e in data["events"]]
+    lines = [f"{e['ts'][:19]} {e['op']:7} {e['kind']}:{e['object_id']}  ({e.get('source_key') or e['source']}{', ' + e['actor'] if e.get('actor') else ''}){_prov(e)}" for e in data["events"]]
     return data, "\n".join(lines)
+
+
+def cmd_import(a):
+    ws = Workspace.find(a.root)
+    ws.project_dir(a.project)
+    records, source, fmt = ops.read_import_file(a.file, a.format, _fields(a.opt), a.uri)
+    source = dict(source or {})
+    for key, val in (("connector", a.connector), ("uri", a.uri), ("retrieved_at", a.retrieved_at)):
+        if val:
+            source[key] = val
+    if fmt != "records" and "retrieved_at" not in source:
+        from ettle.model import utcnow
+
+        source["retrieved_at"] = utcnow().isoformat()
+    by = a.by or f"import:{source.get('connector') or fmt}"
+    data = ops.import_batch(ws, a.project, records, source, a.rationale, by, dry_run=a.dry_run, tool="import")
+    data["format"] = fmt
+    if a.dry_run:
+        n = len((data.get("would_propose") or {}).get("records", []))
+        return data, f"dry run: {n} of {len(records)} records would be proposed, {data['unchanged']} unchanged"
+    if not data.get("proposal"):
+        return data, f"nothing to propose: all {data['unchanged']} records match the record already"
+    p = data["proposal"]
+    head = "already queued" if data["duplicate"] else "queued"
+    withheld = "".join(f"\n  withheld by the tool: {w['what']} ({w['reason']})" for w in data.get("withheld", []))
+    return data, (f"{head} {p['id']}: {len(p['payload']['records'])} records from {p['payload']['source']['connector']} "
+                  f"({data.get('unchanged', 0)} unchanged)\n  review: ettle proposals show {a.project} {p['id']}\n"
+                  f"  approve: ettle proposals approve {a.project} {p['id']} --by <handle>{withheld}")
 
 
 def cmd_schema(a):
@@ -239,8 +289,28 @@ def cmd_proposals(a):
     ws = Workspace.find(a.root)
     if a.p_cmd == "list":
         props = [p.model_dump() for p in policy.list_proposals(ws, a.project, a.status)]
-        lines = [f"{p['id']} {p['status']:9} {p['action']:13} by {p['proposed_by']}: {p['rationale'][:70]}" for p in props]
+        def act(p):
+            return f"batch({len(p['payload']['records'])})" if p["action"] == "batch" else p["action"]
+        lines = [f"{p['id']} {p['status']:9} {act(p):13} by {p['proposed_by']}: {p['rationale'][:70]}" for p in props]
         return {"proposals": props}, "\n".join(lines) or "no proposals"
+    if a.p_cmd == "show":
+        props = {p.id: p for p in policy.list_proposals(ws, a.project)}
+        p = props.get(a.id) or next((x for x in props.values() if x.id.startswith(a.id)), None)
+        if p is None:
+            raise EttleError("not_found", f"no proposal {a.id!r} in {a.project}")
+        d = p.model_dump()
+        lines = [f"{p.id} {p.status}: {p.action} proposed by {p.proposed_by} at {p.ts}", f"  why: {p.rationale}"]
+        if p.action == "batch":
+            s = p.payload["source"]
+            lines.append(f"  read from {s['connector']} {s['uri']} at {s['retrieved_at']}")
+            for r in p.payload["records"]:
+                lines.append(f"  {r['kind']}:{r['id']}" + (f"  <{r['source_uri']}>" if r.get("source_uri") else ""))
+                for k, v in r["fields"].items():
+                    val = json.dumps(v, ensure_ascii=False, default=str)
+                    lines.append(f"      {k}: {val if len(val) <= 100 else val[:97] + '...'}")
+        else:
+            lines.append("  " + json.dumps(p.payload, ensure_ascii=False, default=str))
+        return d, "\n".join(lines)
     as_of = resolve_as_of(ws, a.project, getattr(a, "as_of", None))
     if a.p_cmd == "approve":
         data = policy.approve(ws, a.project, a.id, a.by, as_of, a.reason)
@@ -277,7 +347,18 @@ def cmd_doctor(a):
             "store_problems": store.problems, "data_problems": st.problems(),
             "gates_problem": gate_problem, "audit": policy.verify_audit(ws, slug),
         })
-    healthy = all(not r["store_problems"] and not r["gates_problem"] and r["audit"]["ok"] for r in report)
+    from ettle.programme import Programme
+
+    prog = Programme(ws)
+    cycles = prog.dependency_cycles() if not a.project else [c for c in prog.dependency_cycles() if a.project in c]
+    for r in report:
+        r["data_problems"] += prog.cross_ref_problems(r["project"])
+        deps, unknown = prog.dependencies(r["project"])
+        r["depends_on"] = deps
+        r["dependency_problems"] = [f"depends_on names {u}, which is not a project" for u in unknown]
+        r["dependency_problems"] += [f"dependency cycle: {' -> '.join(c)}" for c in cycles if r["project"] in c]
+    healthy = all(not r["store_problems"] and not r["gates_problem"] and r["audit"]["ok"]
+                  and not r["dependency_problems"] for r in report)
     lines = []
     for r in report:
         lines.append(f"{r['project']}: {r['events']} events, {len(r['store_problems'])} store problems, {len(r['data_problems'])} data problems, audit {'ok' if r['audit']['ok'] else 'BROKEN'}")
@@ -285,6 +366,7 @@ def cmd_doctor(a):
         lines += [f"  {p['ref']}: {p['problem']} {p['detail']}" for p in r["data_problems"]]
         if r["gates_problem"]:
             lines.append(f"  gates: {r['gates_problem']}")
+        lines += [f"  depends: {p}" for p in r["dependency_problems"]]
     return {"healthy": healthy, "projects": report}, "\n".join(lines)
 
 
@@ -336,7 +418,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = add("new", cmd_new, "create a project from a gate template")
     s.add_argument("slug")
     s.add_argument("--name")
-    s.add_argument("--template", default="mobile-robot-pilot")
+    s.add_argument("--template", default="mobile-robot-pilot",
+                   help="gate template: mobile-robot-pilot, subsystem or system-integration")
+    s.add_argument("--role", help="the project's role in the programme, e.g. subsystem or integration")
 
     add("projects", cmd_projects, "list projects")
 
@@ -353,10 +437,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--by")
     s.add_argument("--retire", action="store_true")
 
-    s = add("status", cmd_status, "where the project is: phase, next gate, attention list")
-    s.add_argument("project")
+    s = add("status", cmd_status, "where the project is: phase, next gate, attention list (--all: every project)")
+    s.add_argument("project", nargs="?")
+    s.add_argument("--all", action="store_true", help="the programme roll-up: every project, cross-project gates, interfaces")
+    s.add_argument("--limit", type=int, default=50, help="with --all: most attention items listed")
     s.add_argument("--as-of")
-    s.add_argument("--write", action="store_true", help="save state/snapshot.json and state/snapshot.md")
+    s.add_argument("--write", action="store_true", help="save state/snapshot.{json,md} (with --all: state/programme.{json,md} at the root)")
 
     s = add("gate", cmd_gate, "list, check, decide, waive or verify gates")
     gs = s.add_subparsers(dest="gate_cmd", required=True)
@@ -404,6 +490,18 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--kind")
     s.add_argument("--since")
 
+    s = add("import", cmd_import, "queue records read elsewhere as one proposal for a person to approve")
+    s.add_argument("project")
+    s.add_argument("--file", required=True, help="records (.jsonl or .json), or one worldir or graith output")
+    s.add_argument("--format", choices=["auto", "records", "worldir", "graith"], default="auto")
+    s.add_argument("--connector", help="what the records were read with, e.g. jira, gdrive, github, slack")
+    s.add_argument("--uri", help="what was read: a URL, query or id")
+    s.add_argument("--retrieved-at", help="when it was read, ISO 8601")
+    s.add_argument("--opt", action="append", metavar="KEY=VALUE", help="importer option, e.g. verification=[bench]")
+    s.add_argument("--rationale")
+    s.add_argument("--by", help="who proposes it (default import:<connector>)")
+    s.add_argument("--dry-run", action="store_true", help="validate and show what would be proposed")
+
     s = add("schema", cmd_schema, "JSON Schema of the event and lifecycle kinds")
     s.add_argument("kind", nargs="?")
     s.add_argument("--out", help="write one file per kind to this folder")
@@ -413,6 +511,9 @@ def build_parser() -> argparse.ArgumentParser:
     g = ps.add_parser("list", parents=[common])
     g.add_argument("project")
     g.add_argument("--status", choices=["open", "approved", "rejected"])
+    g = ps.add_parser("show", parents=[common])
+    g.add_argument("project")
+    g.add_argument("id")
     g = ps.add_parser("approve", parents=[common])
     g.add_argument("project")
     g.add_argument("id")

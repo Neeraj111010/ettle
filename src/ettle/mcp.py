@@ -21,11 +21,16 @@ from ettle.workspace import Workspace
 PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 
 INSTRUCTIONS = """\
-ettle holds a robotics project's lifecycle record: requirements, BOM parts, robots,
-calibrations, firmware, hazards, safety cases, test runs, datasets, models and evidence,
-plus go/no-go gates between phases (e.g. bench -> field).
-Use gate_check to answer "can we start <phase>?": it lists every missing item.
-Use status for "where is this project?". Never claim a gate passes without gate_check.
+ettle is the project and system-integration record of a robotics programme: for each project
+(subsystems and the integration work that joins them) it holds requirements, interfaces
+between subsystems, BOM parts, robots, calibrations, firmware, hazards, safety cases, test
+runs, datasets, models and evidence, plus go/no-go gates between phases. Gates can span
+projects ("the system field test needs every subsystem's bench gate to pass").
+Use gate_check to answer "can we start <phase>?": it lists every missing item, in every
+project it depends on. Use status for one project and programme_status for all of them.
+Never claim a gate passes without gate_check.
+To bring in facts you read with your own connectors (Jira, Drive, Confluence, GitHub, Slack),
+map them to ettle kinds without inventing fields and call propose_batch with the source.
 You cannot change the record: propose_* tools only queue a proposal that a person approves
 with `ettle proposals approve`. Do not run that command yourself."""
 
@@ -60,7 +65,20 @@ READ_TOOLS: list[dict[str, Any]] = [
      "inputSchema": _obj({"kind": {"type": "string"}}, [])},
     {"name": "proposals", "description": "List proposals and how they were resolved.",
      "inputSchema": _obj({**_P, "status": {"type": "string", "enum": ["open", "approved", "rejected"]}}, ["project"])},
+    {"name": "programme_status", "description": "Every project at once: phase, next gate and what blocks it, high-priority attention, open proposals, gates that depend on other projects, and the interfaces between subsystems with their status.",
+     "inputSchema": _obj({**_ASOF, "limit": {"type": "integer", "minimum": 1, "maximum": ops.MAX_LIMIT,
+                                              "description": "most attention items to return (default 50)"}}, [])},
 ]
+
+_SOURCE = {"type": "object", "description": "Where the records were read: {connector: e.g. jira, gdrive, confluence, github, slack; uri: the URL, query or id read; retrieved_at: ISO 8601 time}",
+           "properties": {"connector": {"type": "string"}, "uri": {"type": "string"}, "retrieved_at": {"type": "string"},
+                          "note": {"type": "string"}},
+           "required": ["connector", "uri", "retrieved_at"], "additionalProperties": False}
+_RECORDS = {"type": "array", "description": "Records in ettle's schema: {kind, id, fields, source_uri}. id comes from the source (issue key, part number, doc id); fields hold only what the source states; source_uri links the item itself.",
+            "items": {"type": "object", "properties": {"kind": {"type": "string"}, "id": {"type": "string"},
+                                                        "fields": {"type": "object"}, "source_uri": {"type": "string"}},
+                      "required": ["kind", "id", "fields"], "additionalProperties": False}}
+_DRY = {"dry_run": {"type": "boolean", "description": "validate and show what would be proposed, without queuing"}}
 
 WRITE_TOOLS: list[dict[str, Any]] = [
     {"name": "propose_record", "description": "Propose recording or updating a lifecycle object (e.g. a test_run result with evidence links). Queues a proposal; a person must approve it. Does not change the record.",
@@ -74,6 +92,15 @@ WRITE_TOOLS: list[dict[str, Any]] = [
      "inputSchema": _obj({**_P, "gate": {"type": "string"}, "item": {"type": "string"},
                           "expires_on": {"type": "string"}, "rationale": {"type": "string", "minLength": 1}},
                          ["project", "gate", "item", "rationale"])},
+    {"name": "propose_batch", "description": "Propose many records at once, read with your own connectors (Jira, Drive, Confluence, GitHub, Slack and so on) and mapped to ettle kinds. Every record is validated; the batch is queued as ONE proposal a person approves or rejects as a unit, and each record keeps its source. Records that match the record already are dropped, so re-proposing unchanged data queues nothing.",
+     "inputSchema": _obj({**_P, "records": _RECORDS, "source": _SOURCE, "rationale": {"type": "string", "minLength": 1}, **_DRY},
+                         ["project", "records", "source", "rationale"])},
+    {"name": "propose_import", "description": "Propose the output of a Darg Labs tool as one batch: worldir (worldir.cell.v1 cell_requirements, worldir.dfm.v1 dfm_findings) or graith (graith/0.1 evaluation receipts). ettle converts it to requirements, test runs and evidence. options: worldir {id_prefix, priority, verification}; graith {id, requirements, stage, pass_if: {metric: {lte|gte: n}}}.",
+     "inputSchema": _obj({**_P, "format": {"type": "string", "enum": ["worldir", "graith"]}, "payload": {"type": "object"},
+                          "uri": {"type": "string", "description": "where this output is kept or was read from"},
+                          "retrieved_at": {"type": "string"}, "options": {"type": "object"},
+                          "rationale": {"type": "string", "minLength": 1}, **_DRY},
+                         ["project", "format", "payload", "uri", "rationale"])},
 ]
 for t in READ_TOOLS:
     t["annotations"] = _RO
@@ -92,7 +119,7 @@ def _check_args(schema: dict, args: dict) -> None:
     extra = [k for k in args if k not in props]
     if extra:
         raise EttleError("invalid_args", f"unknown arguments: {', '.join(extra)}")
-    types = {"string": str, "object": dict, "integer": int}
+    types = {"string": str, "object": dict, "integer": int, "array": list, "boolean": bool}
     for k, v in args.items():
         want = types.get(props[k].get("type"))
         if want and not isinstance(v, want):
@@ -147,8 +174,21 @@ class Server:
             "propose_waiver": lambda: policy.propose(ws, a["project"], "waiver",
                                                      {"gate": a["gate"], "item": a["item"], "expires_on": a.get("expires_on")},
                                                      a["rationale"], self.proposer()),
+            "programme_status": lambda: ops.programme_status(ws, a.get("as_of"), a.get("limit", 50)),
+            "propose_batch": lambda: ops.import_batch(ws, a["project"], a["records"], a["source"], a["rationale"],
+                                                      self.proposer(), dry_run=bool(a.get("dry_run"))),
+            "propose_import": lambda: self._propose_import(ws, a),
         }
         return handlers[name]()
+
+    def _propose_import(self, ws: Workspace, a: dict) -> Any:
+        from ettle.model import utcnow
+
+        ws.project_dir(a["project"])
+        records = ops.tool_records(a["format"], a["payload"], a.get("options"), a["uri"])
+        source = {"connector": a["format"], "uri": a["uri"], "retrieved_at": a.get("retrieved_at") or utcnow().isoformat()}
+        return ops.import_batch(ws, a["project"], records, source, a["rationale"], self.proposer(),
+                                dry_run=bool(a.get("dry_run")), tool="propose_import")
 
     def proposer(self) -> str:
         return f"agent:{self.client}"

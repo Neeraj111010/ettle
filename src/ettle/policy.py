@@ -12,7 +12,10 @@ Layers, in order, for every agent write:
    switch), for which projects, which kinds, gate decisions and waivers, and how
    many proposals may be open at once.
 3. **Queue.** An allowed call becomes a proposal with a content-derived id, so a
-   retried call cannot queue the same change twice.
+   retried call cannot queue the same change twice. A *batch* (records an agent
+   read through its own connectors, with the source they came from) is one
+   proposal, approved or rejected as a unit; records that would change nothing
+   are dropped, so re-proposing unchanged data queues nothing.
 4. **Human approval.** ``ettle proposals approve`` applies it. The approver must
    be named, must differ from the proposer, and must run it interactively (or
    set ``ETTLE_APPROVE_NONINTERACTIVE=1`` in a script they control). A gate
@@ -24,8 +27,9 @@ Layers, in order, for every agent write:
 from __future__ import annotations
 
 import os
+import re
 import sys
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any, Literal, Optional
 
 import yaml
@@ -34,11 +38,25 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from ettle.errors import EttleError
 from ettle.fold import fold
 from ettle.gates import check_gate, current_phase, load_gates
-from ettle.model import KIND_NAME_RE, Event, coerce_fields, digest, utcnow, validate_object
+from ettle.model import (
+    KIND_NAME_RE,
+    Event,
+    canonical,
+    coerce_fields,
+    digest,
+    utcnow,
+    validate_object,
+)
 from ettle.workspace import Workspace
 
 NONINTERACTIVE_ENV = "ETTLE_APPROVE_NONINTERACTIVE"
 GENESIS = "0" * 64
+
+
+DEFAULT_AGENT_KINDS = (
+    "test_run", "evidence", "calibration", "hazard", "requirement", "dataset", "model",
+    "interface", "issue", "document", "part",
+)
 
 
 class AgentPolicy(BaseModel):
@@ -47,11 +65,13 @@ class AgentPolicy(BaseModel):
     proposals: bool = Field(True, description="Kill switch: false hides and refuses every agent write tool.")
     projects: list[str] = Field(default_factory=lambda: ["*"])
     kinds: list[str] = Field(
-        default_factory=lambda: ["test_run", "evidence", "calibration", "hazard", "requirement", "dataset", "model"]
+        default_factory=lambda: list(DEFAULT_AGENT_KINDS)
     )
     gate_decisions: bool = True
     waivers: bool = False
     max_open_proposals: int = 25
+    batches: bool = Field(True, description="May agents propose batch imports (propose_batch, propose_import).")
+    max_batch_records: int = Field(500, ge=1, description="Most records in one batch proposal.")
 
 
 class Policy(BaseModel):
@@ -68,10 +88,13 @@ version: 1
 agents:
   proposals: true          # kill switch for every agent write tool
   projects: ["*"]          # projects agents may propose changes to
-  kinds: [test_run, evidence, calibration, hazard, requirement, dataset, model]
+  kinds: [test_run, evidence, calibration, hazard, requirement, dataset, model,
+          interface, issue, document, part]
   gate_decisions: true     # may agents propose a go/no-go decision
   waivers: false           # may agents propose waivers of gate items
   max_open_proposals: 25   # per project
+  batches: true            # may agents propose batch imports (one proposal, approved as a unit)
+  max_batch_records: 500   # most records in one batch
 """
 
 
@@ -129,7 +152,10 @@ def verify_audit(ws: Workspace, slug: str) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- proposals
 
-ProposalType = Literal["record", "gate_decision", "waiver"]
+ProposalType = Literal["record", "gate_decision", "waiver", "batch"]
+CONNECTOR_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,40}$")
+SOURCE_KEYS = {"connector", "uri", "retrieved_at", "note"}
+RECORD_KEYS = {"kind", "id", "fields", "source_uri"}
 
 
 class Proposal(BaseModel):
@@ -178,7 +204,99 @@ def _allowed(pol: Policy, slug: str, action: str, payload: dict) -> str | None:
         return "policy.yaml does not let agents propose gate decisions"
     if action == "waiver" and not a.waivers:
         return "policy.yaml does not let agents propose waivers"
+    if action == "batch":
+        if not a.batches:
+            return "policy.yaml does not let agents propose batch imports (agents.batches: false)"
+        bad = sorted({k for k in payload.get("kinds", []) if k not in a.kinds})
+        if bad:
+            return f"policy.yaml does not let agents propose {', '.join(bad)} records (allowed: {', '.join(a.kinds)})"
     return None
+
+
+def _clean_source(src: Any) -> dict[str, Any]:
+    if not isinstance(src, dict):
+        raise EttleError("invalid_args", "source must be an object: {connector, uri, retrieved_at}")
+    extra = sorted(set(src) - SOURCE_KEYS)
+    if extra:
+        raise EttleError("invalid_args", f"unknown source keys: {', '.join(extra)}", {"allowed": sorted(SOURCE_KEYS)})
+    conn, uri, when = src.get("connector"), src.get("uri"), src.get("retrieved_at")
+    if not isinstance(conn, str) or not CONNECTOR_RE.match(conn):
+        raise EttleError("invalid_args", "source.connector must name the connector you read with, e.g. jira, gdrive, github, slack")
+    if not isinstance(uri, str) or not uri.strip():
+        raise EttleError("invalid_args", "source.uri must say what was read: a URL, a query or an id")
+    if not isinstance(when, str):
+        raise EttleError("invalid_args", "source.retrieved_at must be an ISO 8601 time, e.g. 2027-02-25T09:30:00Z")
+    try:
+        t = datetime.fromisoformat(when.strip().replace("Z", "+00:00"))
+    except ValueError as e:
+        raise EttleError("invalid_args", f"bad source.retrieved_at {when!r}: use ISO 8601") from e
+    t = t.replace(tzinfo=timezone.utc) if t.tzinfo is None else t.astimezone(timezone.utc)
+    out = {"connector": conn, "uri": uri.strip(), "retrieved_at": t.isoformat().replace("+00:00", "Z")}
+    if src.get("note"):
+        out["note"] = str(src["note"])
+    return out
+
+
+def _clean_batch(ws: Workspace, slug: str, payload: dict, max_records: int) -> tuple[dict, int]:
+    """Validate a batch and keep only what would change. Returns the clean payload and
+    how many records were dropped as unchanged."""
+    source = _clean_source(payload.get("source"))
+    records = payload.get("records")
+    if not isinstance(records, list) or not records:
+        raise EttleError("invalid_args", "records must be a non-empty list of {kind, id, fields}")
+    if len(records) > max_records:
+        raise EttleError("invalid_args", f"{len(records)} records in one batch; the limit is {max_records} (max_batch_records)")
+    st = fold(ws.store(slug).events())
+    sk = f"import:{source['connector']}"
+    seen: set[str] = set()
+    problems: dict[str, list[str]] = {}
+    kept: list[dict] = []
+    unchanged = 0
+    for i, r in enumerate(records):
+        where = f"records[{i}]"
+        if not isinstance(r, dict):
+            problems[where] = ["must be an object {kind, id, fields}"]
+            continue
+        extra = sorted(set(r) - RECORD_KEYS)
+        kind, oid, fields = r.get("kind"), r.get("id"), r.get("fields")
+        if extra:
+            problems[where] = [f"unknown keys: {', '.join(extra)} (allowed: {', '.join(sorted(RECORD_KEYS))})"]
+            continue
+        if not isinstance(kind, str) or not KIND_NAME_RE.match(kind):
+            problems[where] = [f"bad kind {kind!r}"]
+            continue
+        if not isinstance(oid, str) or not oid.strip():
+            problems[where] = ["needs an id taken from the source (an issue key, a part number, a document id)"]
+            continue
+        ref = f"{kind}:{oid}"
+        if ref in seen:
+            problems[ref] = ["appears twice in the batch"]
+            continue
+        seen.add(ref)
+        if not isinstance(fields, dict) or "id" in fields:
+            problems[ref] = ["fields must be an object without id"]
+            continue
+        fields = {k: v for k, v in coerce_fields(kind, fields).items() if v is not None}
+        obj = st.get(ref)
+        before = st.contributed.get((sk, ref), {})
+        current = obj.fields if obj is not None and not obj.retired else {}
+        delta = {k: v for k, v in fields.items()
+                 if canonical(v) != canonical(before.get(k)) and canonical(v) != canonical(current.get(k))}
+        probs = validate_object(kind, oid, {**current, **fields})
+        if probs:
+            problems[ref] = probs
+            continue
+        if not delta and obj is not None and not obj.retired:
+            unchanged += 1
+            continue
+        rec = {"kind": kind, "id": oid, "fields": delta or fields}
+        if r.get("source_uri"):
+            rec["source_uri"] = str(r["source_uri"])
+        kept.append(rec)
+    if problems:
+        raise EttleError("validation_error", f"{len(problems)} of {len(records)} records would not be valid; nothing was queued",
+                         {"problems": problems, "hint": "map only fields the source states; see `schema` for allowed values"})
+    return {"source": source, "records": kept}, unchanged
 
 
 def _validate_payload(ws: Workspace, slug: str, action: str, payload: dict) -> dict:
@@ -217,28 +335,62 @@ def _validate_payload(ws: Workspace, slug: str, action: str, payload: dict) -> d
     return {"gate": gate.id, "item": item.id, "expires_on": exp}
 
 
-def propose(ws: Workspace, slug: str, action: str, payload: dict, rationale: str, proposed_by: str) -> dict[str, Any]:
-    """Queue a proposal from an agent. Never changes the lifecycle record."""
+def _policy_view(action: str, payload: dict) -> dict:
+    if action == "record":
+        return {"kind": payload.get("kind")}
+    if action == "batch":
+        recs = payload.get("records") if isinstance(payload.get("records"), list) else []
+        return {"kinds": [r.get("kind") for r in recs if isinstance(r, dict) and isinstance(r.get("kind"), str)]}
+    return payload
+
+
+def propose(ws: Workspace, slug: str, action: str, payload: dict, rationale: str, proposed_by: str,
+            tool: str | None = None, dry_run: bool = False) -> dict[str, Any]:
+    """Queue a proposal from an agent. Never changes the lifecycle record.
+
+    ``dry_run`` (batches only) validates and reports what would be queued, without
+    queuing or auditing anything."""
     ws.project_dir(slug)
     if not rationale or not rationale.strip():
         raise EttleError("invalid_args", "a proposal needs a rationale")
     pol = load_policy(ws)
-    audit_base = {"actor": proposed_by, "tool": f"propose_{action}", "input_digest": digest(payload, 16)}
-    why = _allowed(pol, slug, action, payload if action != "record" else {"kind": payload.get("kind")})
+    audit_base = {"actor": proposed_by, "tool": tool or f"propose_{action}", "input_digest": digest(payload, 16)}
+    if action == "batch" and isinstance(payload.get("source"), dict):
+        audit_base["source"] = {k: payload["source"].get(k) for k in ("connector", "uri", "retrieved_at")}
+    why = _allowed(pol, slug, action, _policy_view(action, payload))
     if why:
-        append_audit(ws, slug, {**audit_base, "decision": "denied", "reason": why})
+        if not dry_run:
+            append_audit(ws, slug, {**audit_base, "decision": "denied", "reason": why})
         raise EttleError("policy_denied", why)
+    unchanged = 0
     try:
-        clean = _validate_payload(ws, slug, action, payload)
+        if action == "batch":
+            clean, unchanged = _clean_batch(ws, slug, payload, pol.agents.max_batch_records)
+        else:
+            clean = _validate_payload(ws, slug, action, payload)
     except EttleError as e:
-        append_audit(ws, slug, {**audit_base, "decision": "denied", "reason": e.message})
+        if not dry_run:
+            append_audit(ws, slug, {**audit_base, "decision": "denied", "reason": e.message})
         raise
     if action == "waiver":
         clean["reason"] = rationale
-    pid = "pr-" + digest({"project": slug, "action": action, "payload": clean}, 12)
+    if action == "batch":
+        audit_base["source"] = clean["source"]
+        if not clean["records"]:
+            return {"proposal": None, "queued": False, "duplicate": False, "unchanged": unchanged, "dry_run": dry_run,
+                    "note": "every record matches what the record already holds; nothing to propose"}
+    # the retrieval time is provenance, not content: the same data read again is the same proposal
+    ident = clean if action != "batch" else {**clean, "source": {k: v for k, v in clean["source"].items() if k != "retrieved_at"}}
+    pid = "pr-" + digest({"project": slug, "action": action, "payload": ident}, 12)
     existing = {p.id: p for p in list_proposals(ws, slug)}
+    if dry_run:
+        return {"proposal": None, "queued": False, "dry_run": True, "would_propose": clean,
+                "duplicate": pid in existing and existing[pid].status == "open", "unchanged": unchanged}
     if pid in existing and existing[pid].status == "open":
-        return {"proposal": existing[pid].model_dump(), "duplicate": True}
+        out = {"proposal": existing[pid].model_dump(), "duplicate": True}
+        if action == "batch":
+            out.update(queued=False, unchanged=unchanged)
+        return out
     open_n = sum(1 for p in existing.values() if p.status == "open")
     if open_n >= pol.agents.max_open_proposals:
         why = f"{open_n} proposals are already open (max_open_proposals: {pol.agents.max_open_proposals})"
@@ -251,12 +403,17 @@ def propose(ws: Workspace, slug: str, action: str, payload: dict, rationale: str
         rationale=rationale.strip(), proposed_by=proposed_by,
     )
     ws.store(slug).append("proposals", [prop.model_dump(exclude_none=True)])
-    append_audit(ws, slug, {**audit_base, "decision": "proposed", "proposal": pid})
-    return {
+    extra = {"records": len(clean["records"])} if action == "batch" else {}
+    append_audit(ws, slug, {**audit_base, "decision": "proposed", "proposal": pid, **extra})
+    out = {
         "proposal": prop.model_dump(),
         "duplicate": False,
-        "next": f"a person must run: ettle proposals approve {slug} {pid} --by <their-handle>",
+        "next": f"a person reviews it with `ettle proposals show {slug} {pid}` and runs: "
+                f"ettle proposals approve {slug} {pid} --by <their-handle>",
     }
+    if action == "batch":
+        out.update(queued=True, unchanged=unchanged)
+    return out
 
 
 def _require_human() -> None:
@@ -287,7 +444,9 @@ def decision_event(ws: Workspace, slug: str, gate_id: str, decision: str, by: st
     gates = load_gates(ws.project_dir(slug) / cfg.gates)
     st = fold(ws.store(slug).events())
     phase = current_phase(gates, cfg.phase, st)
-    res = check_gate(st, gates, gate_id, as_of, phase)
+    from ettle.programme import Programme
+
+    res = check_gate(st, gates, gate_id, as_of, phase, programme=Programme(ws), project=slug)
     if decision == "go":
         if not res["passed"]:
             raise EttleError(
@@ -315,6 +474,15 @@ def approve(ws: Workspace, slug: str, pid: str, by: str, as_of: date, reason: st
     if by == p.proposed_by:
         raise EttleError("policy_denied", "the proposer cannot approve their own proposal")
     store = ws.store(slug)
+    if p.action == "batch":
+        evs = batch_events(ws, slug, p, by)
+        store.append_events(evs)
+        ids = [e.id for e in evs]
+        store.append("proposals", [{"type": "resolution", "id": p.id, "ts": _now().isoformat(),
+                                    "status": "approved", "by": by, "reason": reason, "event_ids": ids}])
+        append_audit(ws, slug, {"actor": by, "tool": "approve", "decision": "approved", "proposal": p.id,
+                                "proposed_by": p.proposed_by, "event_ids": ids, "source": p.payload["source"]})
+        return {"proposal": p.id, "status": "approved", "event_ids": ids}
     if p.action == "record":
         ev = Event(
             ts=_now(), project=slug, op="upsert", kind=p.payload["kind"], object_id=p.payload["id"],
@@ -337,6 +505,36 @@ def approve(ws: Workspace, slug: str, pid: str, by: str, as_of: date, reason: st
     append_audit(ws, slug, {"actor": by, "tool": "approve", "decision": "approved", "proposal": p.id,
                             "proposed_by": p.proposed_by, "event_ids": [ev.id]})
     return {"proposal": p.id, "status": "approved", "event_ids": [ev.id]}
+
+
+def batch_events(ws: Workspace, slug: str, p: Proposal, by: str) -> list[Event]:
+    """The events an approved batch writes, one upsert per record, each carrying where
+    it was read. Records are checked again against the record as it is now."""
+    src = p.payload["source"]
+    st = fold(ws.store(slug).events())
+    now = _now()
+    problems: dict[str, list[str]] = {}
+    out = []
+    for r in p.payload["records"]:
+        obj = st.get(f"{r['kind']}:{r['id']}")
+        current = obj.fields if obj is not None and not obj.retired else {}
+        probs = validate_object(r["kind"], r["id"], {**current, **r["fields"]})
+        if probs:
+            problems[f"{r['kind']}:{r['id']}"] = probs
+            continue
+        prov = {"connector": src["connector"], "uri": src["uri"], "retrieved_at": src["retrieved_at"],
+                "proposal": p.id, "proposed_by": p.proposed_by}
+        if r.get("source_uri"):
+            prov["record_uri"] = r["source_uri"]
+        out.append(Event(
+            ts=now, project=slug, op="upsert", kind=r["kind"], object_id=r["id"], data=r["fields"],
+            source="import", source_key=f"import:{src['connector']}", locator=r.get("source_uri") or src["uri"],
+            actor=by, provenance=prov,
+        ).with_id())
+    if problems:
+        raise EttleError("conflict", "the record has changed since this batch was proposed; some records would no longer be valid",
+                         {"problems": problems, "hint": "reject it and import again"})
+    return out
 
 
 def reject(ws: Workspace, slug: str, pid: str, by: str, reason: str) -> dict[str, Any]:

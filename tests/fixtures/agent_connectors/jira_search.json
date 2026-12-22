@@ -1,0 +1,111 @@
+{
+ "jql": "project = ARM AND updated >= -30d ORDER BY key",
+ "startAt": 0,
+ "maxResults": 50,
+ "total": 4,
+ "names": {
+  "customfield_10050": "MoSCoW",
+  "customfield_10051": "Verification",
+  "customfield_10060": "Severity"
+ },
+ "issues": [
+  {
+   "key": "ARM-7",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10007",
+   "fields": {
+    "summary": "Gripper releases the part if air pressure drops",
+    "issuetype": {
+     "name": "Hazard"
+    },
+    "status": {
+     "name": "Open"
+    },
+    "priority": {
+     "name": "High"
+    },
+    "labels": [
+     "safety"
+    ],
+    "updated": "2027-02-11T08:00:00.000+0000",
+    "customfield_10060": {
+     "value": "High"
+    },
+    "customfield_10050": null,
+    "customfield_10051": null
+   }
+  },
+  {
+   "key": "ARM-12",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10012",
+   "fields": {
+    "summary": "Pick cycle under 4 s",
+    "issuetype": {
+     "name": "Requirement"
+    },
+    "status": {
+     "name": "Approved"
+    },
+    "priority": {
+     "name": "Medium"
+    },
+    "labels": [],
+    "updated": "2027-02-01T12:00:00.000+0000",
+    "description": "From pick to place, measured on the bench rig.",
+    "customfield_10050": {
+     "value": "Must"
+    },
+    "customfield_10051": [
+     {
+      "value": "Bench"
+     }
+    ],
+    "customfield_10060": null
+   }
+  },
+  {
+   "key": "ARM-15",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10015",
+   "fields": {
+    "summary": "Wrist camera drops frames above 30 fps",
+    "issuetype": {
+     "name": "Bug"
+    },
+    "status": {
+     "name": "In Progress"
+    },
+    "priority": {
+     "name": "High"
+    },
+    "labels": [
+     "perception",
+     "blocked"
+    ],
+    "updated": "2027-02-12T17:20:00.000+0000",
+    "customfield_10050": null,
+    "customfield_10051": null,
+    "customfield_10060": null
+   }
+  },
+  {
+   "key": "ARM-16",
+   "self": "https://example.atlassian.net/rest/api/3/issue/10016",
+   "fields": {
+    "summary": "Write the teach-pendant procedure",
+    "issuetype": {
+     "name": "Task"
+    },
+    "status": {
+     "name": "Done"
+    },
+    "priority": {
+     "name": "Low"
+    },
+    "labels": [],
+    "updated": "2027-02-09T09:00:00.000+0000",
+    "customfield_10050": null,
+    "customfield_10051": null,
+    "customfield_10060": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+name: Bracket assembly skill
+role: subsystem
+description: >-
+  The learned skill that picks screws and drives them, packaged as a graith
+  bundle with a haud shield. Its simulated evaluations arrive as graith receipts.
+phase: design
+as_of: 2027-03-01
+gates: gates.yaml
+sources:
+  - {name: docs, type: docs, path: docs}
+  - {name: tests, type: csv, kind: test_run, path: tests.csv}
+# The graith receipt in receipts/ was brought in with
+#   ettle import pick-skill --file receipts/bracket-assembly-cellsim-sealed.json --format graith \
+#     --opt 'requirements=[SK-01, SK-02]' --opt 'pass_if={success_pct: {gte: 95}, violation_pct: {lte: 0}}'
+# and approved by a person (see rebuild_history.py).

@@ -33,6 +33,8 @@ class WorkspaceConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     version: int = 1
+    name: Optional[str] = Field(None, description="The programme's name, shown by `ettle status --all`.")
+    description: Optional[str] = None
     store: Literal["jsonl", "grite"] = "jsonl"
     projects_dir: str = "projects"
 
@@ -55,6 +57,12 @@ class ProjectConfig(BaseModel):
 
     name: Optional[str] = None
     description: Optional[str] = None
+    role: Optional[str] = Field(
+        None, description="What the project is in the programme, e.g. subsystem or integration."
+    )
+    depends_on: list[str] = Field(
+        default_factory=list, description="Projects this one depends on (gates that span projects add their own)."
+    )
     phase: str = "requirements"
     as_of: Optional[date] = Field(
         None, description="Freeze 'today' for this project (examples and fixtures)."

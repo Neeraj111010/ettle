@@ -1,0 +1,55 @@
+[
+ {
+  "number": 41,
+  "title": "Joint 3 encoder offset drifts after power cycle",
+  "state": "open",
+  "labels": [
+   {
+    "name": "bug"
+   },
+   {
+    "name": "blocked"
+   }
+  ],
+  "html_url": "https://github.com/example-org/arm-cell/issues/41",
+  "updated_at": "2027-02-12T10:00:00Z",
+  "body": "Blocked on requirement:ARM-12 bench rig time.",
+  "user": {
+   "login": "example-user"
+  }
+ },
+ {
+  "number": 44,
+  "title": "Hazard: cable snag on the dress pack at full rotation",
+  "state": "open",
+  "labels": [
+   {
+    "name": "hazard"
+   },
+   {
+    "name": "severity:medium"
+   }
+  ],
+  "html_url": "https://github.com/example-org/arm-cell/issues/44",
+  "updated_at": "2027-02-13T15:30:00Z",
+  "body": "Seen during the soak test.",
+  "user": {
+   "login": "example-user"
+  }
+ },
+ {
+  "number": 45,
+  "title": "Add the soak-test report",
+  "state": "closed",
+  "labels": [],
+  "pull_request": {
+   "url": "https://api.github.com/repos/example-org/arm-cell/pulls/45"
+  },
+  "html_url": "https://github.com/example-org/arm-cell/pull/45",
+  "updated_at": "2027-02-14T09:00:00Z",
+  "body": "",
+  "user": {
+   "login": "example-user"
+  }
+ }
+]

@@ -1,0 +1,15 @@
+name: Bracket cell hardware
+role: subsystem
+description: >-
+  The screwdriving cell: a SCARA arm, an electric screwdriver, a fixture plate
+  and a light curtain. The robot requirements come from the product's CAD,
+  through worldir.
+phase: design
+as_of: 2027-03-01
+gates: gates.yaml
+sources:
+  - {name: docs, type: docs, path: docs}
+  - {name: bom, type: bom, path: bom.csv}
+  - {name: tests, type: csv, kind: test_run, path: tests.csv}
+  # worldir's JSON, committed: the offline form of `ettle import --format worldir`
+  - {name: cad, type: worldir, path: worldir/*.json, id_prefix: BRACKET, priority: must, verification: [bench]}

@@ -123,13 +123,17 @@ def _tests(st: State) -> dict[str, Any]:
     }
 
 
-def build_snapshot(ws: Workspace, slug: str, as_of: date | str | None = None, state: State | None = None) -> dict[str, Any]:
+def build_snapshot(ws: Workspace, slug: str, as_of: date | str | None = None, state: State | None = None,
+                   programme: Any = None) -> dict[str, Any]:
+    from ettle.programme import Programme
+
     cfg = ws.project(slug)
     as_of_d = resolve_as_of(ws, slug, as_of)
     st = state or load_state(ws, slug)
     gates = load_gates(ws.project_dir(slug) / cfg.gates)
     phase = current_phase(gates, cfg.phase, st)
-    nxt = [check_gate(st, gates, g.id, as_of_d, phase) for g in next_gates(gates, phase)]
+    prog = programme or Programme(ws)
+    nxt = [check_gate(st, gates, g.id, as_of_d, phase, programme=prog, project=slug) for g in next_gates(gates, phase)]
     attention: list[dict[str, Any]] = []
 
     hazards = st.of_kind("hazard")
@@ -164,6 +168,15 @@ def build_snapshot(ws: Workspace, slug: str, as_of: date | str | None = None, st
     for comp, versions in drift.items():
         attention.append({"level": "low", "ref": None, "what": f"robots run {len(versions)} versions of {comp} firmware: {', '.join(sorted(versions))}"})
 
+    for itf in st.of_kind("interface"):
+        spec, pinned = itf.get("spec"), itf.get("spec_sha256")
+        if not (isinstance(spec, str) and pinned) or itf.get("status") not in ("agreed", "implemented", "verified"):
+            continue
+        doc = st.get(spec if spec.startswith("document:") else f"document:{spec}")
+        if doc is not None and not doc.retired and doc.get("sha256") and doc.get("sha256") != pinned:
+            attention.append({"level": "medium", "ref": itf.ref,
+                              "what": f"the spec of {itf.get('status')} interface {itf.id} ({doc.ref}) changed since it was agreed"})
+
     tests = _tests(st)
     for f in tests["failing_latest"]:
         attention.append({"level": "medium", "ref": f["test_run"], "what": f"latest {f['stage']} test of {f['requirement']} failed"})
@@ -175,7 +188,7 @@ def build_snapshot(ws: Workspace, slug: str, as_of: date | str | None = None, st
         dd["stale"] = None
         if latest[d.gate] == d.event_id:
             try:
-                v = verify_decision(st, gates, d.gate, as_of_d)
+                v = verify_decision(st, gates, d.gate, as_of_d, programme=prog, project=slug)
                 dd["stale"], dd["now_blocking"] = v["stale"], v["now_blocking"]
             except EttleError:
                 pass

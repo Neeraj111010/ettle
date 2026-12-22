@@ -1,0 +1,28 @@
+{
+ "channel": {
+  "id": "C0EXAMPLE1",
+  "name": "cell-integration"
+ },
+ "thread_ts": "1803722400.000100",
+ "permalink": "https://example.slack.com/archives/C0EXAMPLE1/p1803722400000100",
+ "messages": [
+  {
+   "user": "U0SAFETY",
+   "user_name": "safety-lead",
+   "ts": "1803722400.000100",
+   "text": "HZ-02: the console can restart a cell that someone stopped at the cell. Proposal: remote restart only after a local acknowledgement at the cell."
+  },
+  {
+   "user": "U0OPS",
+   "user_name": "ops-lead",
+   "ts": "1803723300.000200",
+   "text": "Agreed from the ops side. The console will show 'waiting for local acknowledgement' instead of restarting."
+  },
+  {
+   "user": "U0INTEG",
+   "user_name": "integration-lead",
+   "ts": "1803724200.000300",
+   "text": "Agreed. This changes IF-03: the stop chain gains a local-acknowledge input. I'll update the interface once the change is implemented."
+  }
+ ]
+}

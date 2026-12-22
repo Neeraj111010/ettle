@@ -35,6 +35,18 @@ Item checks (exactly one per item):
 * ``each``: every selected object has at least ``has.min`` linked objects of
   ``has.kind`` whose ``has.via`` field points at it and that meet ``has.where``.
 * ``uniform``: every selected object has the same value of ``field``.
+* ``projects``: other projects of the workspace meet a condition: a gate of
+  theirs passes (or has a go that still holds), or they have reached a phase::
+
+      projects: {select: {role: subsystem}, gate: bench-exit}           # passes now
+      projects: {select: [cell-hardware, fleet-ops], gate: bench-exit, need: go}
+      projects: {select: "*", phase: [integration, field]}
+
+Any object check can look across projects with ``project`` (a slug, a list of
+slugs, ``"*"`` for every project, or ``{role: ...}``); objects are then named
+``project/kind:id``::
+
+      none: {kind: hazard, project: "*", where: {severity: [high, critical], status: open}}
 
 Every failing item explains itself: which objects are missing, which are in the
 way, and for near misses, which condition each one failed. For ``each``, a near
@@ -57,7 +69,7 @@ from ettle.fold import Obj, State
 from ettle.model import digest
 from ettle.where import describe, failures, first_condition
 
-CHECKS = ("exists", "none", "all", "each", "uniform")
+CHECKS = ("exists", "none", "all", "each", "uniform", "projects")
 MAX_LISTED = 25
 
 
@@ -74,6 +86,7 @@ class GateItem(BaseModel):
     all: Optional[dict[str, Any]] = None
     each: Optional[dict[str, Any]] = None
     uniform: Optional[dict[str, Any]] = None
+    projects: Optional[dict[str, Any]] = None
 
     @model_validator(mode="after")
     def _one_check(self) -> GateItem:
@@ -81,6 +94,12 @@ class GateItem(BaseModel):
         if len(present) != 1:
             raise ValueError(f"item {self.id!r} needs exactly one of {CHECKS}, has {present}")
         spec = getattr(self, present[0])
+        if present[0] == "projects":
+            if "select" not in spec or ("gate" in spec) == ("phase" in spec):
+                raise ValueError(f"item {self.id!r}: projects needs select, and one of gate or phase")
+            if spec.get("need", "passes") not in ("passes", "go"):
+                raise ValueError(f"item {self.id!r}: projects need is passes or go")
+            return self
         if "kind" not in spec:
             raise ValueError(f"item {self.id!r}: {present[0]} needs a kind")
         if present[0] == "each" and not isinstance(spec.get("has"), dict):
@@ -97,7 +116,14 @@ class GateItem(BaseModel):
     def spec(self) -> dict[str, Any]:
         return getattr(self, self.check)
 
+    @property
+    def cross(self) -> bool:
+        """Does this item look at other projects?"""
+        return self.check == "projects" or "project" in self.spec
+
     def kinds(self) -> set[str]:
+        if self.check == "projects" or "project" in self.spec:
+            return set()  # covered by the cross-project part of the digest
         s = {self.spec["kind"]}
         if self.check == "each":
             s.add(self.spec["has"]["kind"])
@@ -186,6 +212,8 @@ def _near(state: State, kind: str, where: dict | None, ctx: dict) -> list[dict]:
 
 
 def _points_at(child: Obj, via: str, parent: Obj) -> bool:
+    if child.scope != parent.scope:
+        return False
     v = child.get(via)
     vals = v if isinstance(v, list) else [v]
     return any(x in (parent.id, parent.ref) for x in vals if isinstance(x, str))
@@ -201,9 +229,85 @@ def _active_waiver(state: State, gate: str, item: str, ctx: dict) -> Optional[Ob
     return w
 
 
+def _programme(ctx: dict, item: GateItem):
+    prog = ctx.get("programme")
+    if prog is None:
+        raise EttleError("validation_error", f"item {item.id!r} looks at other projects; it needs the workspace")
+    return prog
+
+
+def _check_projects(item: GateItem, ctx: dict) -> tuple[bool, dict[str, Any], list[dict], list]:
+    """The ``projects`` check: other projects' gates or phases."""
+    prog = _programme(ctx, item)
+    spec = item.spec
+    slugs = prog.select(spec["select"], exclude=ctx.get("project"))
+    res: dict[str, Any] = {"projects": slugs}
+    missing: list[dict] = []
+    material: list = []
+    for slug in slugs:
+        if "phase" in spec:
+            want = spec["phase"] if isinstance(spec["phase"], list) else [spec["phase"]]
+            phase = prog.phase(slug)
+            material.append([slug, phase])
+            if phase not in want:
+                missing.append({"ref": f"project:{slug}", "what": f"{slug} is in phase {phase}, needs {' or '.join(want)}"})
+            continue
+        gate_id = spec["gate"]
+        r = prog.gate_result(slug, gate_id, ctx["as_of"])
+        if r is None:
+            missing.append({"ref": f"project:{slug}", "what": f"{slug} has no gate {gate_id}"})
+            material.append([slug, gate_id, None])
+            continue
+        material.append([slug, gate_id, r["passed"], r["evidence_digest"]])
+        why = []
+        if spec.get("need", "passes") == "go":
+            d = prog.latest_decision(slug, gate_id)
+            if d is None or d.decision != "go":
+                why.append(f"{slug}: no go decision recorded on {gate_id}")
+            elif not r["passed"]:
+                why.append(f"{slug}: the go on {gate_id} no longer holds")
+        elif not r["passed"]:
+            why.append(f"{slug}: gate {gate_id} does not pass ({len(r['blocking'])} blocking)")
+        if why:
+            entry: dict[str, Any] = {"ref": f"project:{slug}", "what": "; ".join(why)}
+            near = [{"ref": f"{slug}/{i['id']}",
+                     "why_not": [m["what"] for m in i.get("missing", [])][:3] or [i.get("summary", "")]}
+                    for i in r["items"] if i["id"] in r["blocking"]]
+            if near:
+                entry["near_misses"] = near[:MAX_LISTED]
+            missing.append(entry)
+    passed = not missing and bool(slugs)
+    if not slugs:
+        res["summary"] = f"no project matches {spec['select']}"
+        missing = [{"what": res["summary"]}]
+    elif missing:
+        what = f"gate {spec['gate']}" if "gate" in spec else "phase"
+        res["summary"] = f"{len(missing)} of {len(slugs)} projects do not meet {what}"
+    return passed, res, missing, material
+
+
 def check_item(state: State, item: GateItem, ctx: dict) -> dict[str, Any]:
-    spec, kind, where = item.spec, item.spec["kind"], item.spec.get("where")
     res: dict[str, Any] = {"id": item.id, "say": item.say, "level": item.level, "check": item.check}
+    if item.check == "projects":
+        passed, extra, missing, material = _check_projects(item, ctx)
+        res.update(extra)
+        res["passed"] = passed
+        if passed:
+            res.setdefault("summary", "ok")
+        else:
+            res["missing"] = missing[:MAX_LISTED]
+            if item.hint:
+                res["hint"] = item.hint
+        res["_material"] = material
+        return res
+    spec, kind, where = item.spec, item.spec["kind"], item.spec.get("where")
+    if "project" in spec:
+        prog = _programme(ctx, item)
+        slugs = prog.select(spec["project"])
+        state = prog.merged_state(slugs)
+        res["projects"] = slugs
+        kinds = {kind} | ({spec["has"]["kind"]} if item.check == "each" else set())
+        res["_material"] = sorted([o.ref, o.fields] for o in state.objects.values() if o.kind in kinds and not o.retired)
     missing: list[dict] = []
     if item.check == "exists":
         need = int(spec.get("min", 1))
@@ -228,7 +332,7 @@ def check_item(state: State, item: GateItem, ctx: dict) -> dict[str, Any]:
         passed = not bad and len(sel) >= need
         if bad:
             res["summary"] = f"{len(bad)} of {len(sel)} {kind} do not meet {describe(spec.get('require'), ctx)}"
-            missing = [{"ref": o.ref, "what": "; ".join(f)} for o, f in bad[:MAX_LISTED]]
+            missing = [{"ref": o.ref, "what": f"{o.ref}: " + "; ".join(f)} for o, f in bad[:MAX_LISTED]]
         elif not passed:
             res["summary"] = f"need at least {need} {kind} with {describe(where, ctx)}; found {len(sel)}"
             missing = [{"what": res["summary"]}]
@@ -295,12 +399,18 @@ def evidence_digest(state: State, gate: Gate) -> str:
     return digest([[r, f] for r, f in material], 32)
 
 
-def check_gate(state: State, gates: GateFile, gate_id: str, as_of: date, phase: str | None = None) -> dict[str, Any]:
+def check_gate(state: State, gates: GateFile, gate_id: str, as_of: date, phase: str | None = None,
+               programme: Any = None, project: str | None = None) -> dict[str, Any]:
+    """Check a gate. ``programme`` (an ettle.programme.Programme) is needed only by
+    items that look at other projects; ``project`` is the slug being checked."""
     gate = gates.get(gate_id)
-    ctx = {"as_of": as_of}
+    ctx = {"as_of": as_of, "programme": programme, "project": project}
     items = []
+    cross: list = []
     for item in gate.requires:
         r = check_item(state, item, ctx)
+        if "_material" in r:
+            cross.append([item.id, r.pop("_material")])
         r["waivable"] = item.waivable
         if not r["passed"]:
             w = _active_waiver(state, gate.id, item.id, ctx)
@@ -324,26 +434,30 @@ def check_gate(state: State, gates: GateFile, gate_id: str, as_of: date, phase: 
         "items": items,
         "evidence_digest": evidence_digest(state, gate),
     }
+    if cross:  # gates that look at other projects also digest what they saw there
+        out["evidence_digest"] = digest([out["evidence_digest"], cross], 32)
+        out["cross_project"] = True
     if phase is not None:
         out["current_phase"] = phase
         out["applies_now"] = phase == gate.from_phase
     return out
 
 
-def verify_decision(state: State, gates: GateFile, gate_id: str, as_of: date) -> dict[str, Any]:
+def verify_decision(state: State, gates: GateFile, gate_id: str, as_of: date,
+                    programme: Any = None, project: str | None = None) -> dict[str, Any]:
     """Does the latest decision on a gate still hold?
 
     ``evidence_changed``: the objects the gate consults are not what they were when
     the decision was made (normal as a project moves on). ``stale``: the latest
     decision was a go and the gate would no longer pass today, which needs a person.
     """
-    gate = gates.get(gate_id)
+    gates.get(gate_id)
     ds = [d for d in state.decisions if d.gate == gate_id]
     if not ds:
         raise EttleError("not_found", f"no decision recorded for gate {gate_id!r}")
     d = ds[-1]
-    now = evidence_digest(state, gate)
-    res = check_gate(state, gates, gate_id, as_of)
+    res = check_gate(state, gates, gate_id, as_of, programme=programme, project=project)
+    now = res["evidence_digest"]
     return {
         "gate": gate_id,
         "decision": d.to_dict(),

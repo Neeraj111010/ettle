@@ -1,0 +1,21 @@
+{
+ "id": "98765",
+ "type": "page",
+ "title": "Arm cell interface control",
+ "space": {
+  "key": "ARM"
+ },
+ "version": {
+  "number": 7,
+  "when": "2027-02-08T11:00:00.000Z"
+ },
+ "_links": {
+  "base": "https://example.atlassian.net/wiki",
+  "webui": "/spaces/ARM/pages/98765/Arm+cell+interface+control"
+ },
+ "body": {
+  "storage": {
+   "value": "<h1>Interfaces</h1><table><tbody><tr><th>ID</th><th>Between</th><th>Type</th><th>Exchanges</th><th>Status</th><th>Owner</th></tr><tr><td>IC-01</td><td>arm-cell / vision</td><td>data</td><td>pick poses; camera trigger</td><td>agreed</td><td>integration-lead</td></tr><tr><td>IC-02</td><td>arm-cell / conveyor</td><td>electrical</td><td>part-present signal; conveyor stop</td><td>implemented</td><td>controls-lead</td></tr></tbody></table>"
+  }
+ }
+}

@@ -1,0 +1,53 @@
+# Gates for the integration project of a robotics programme: the project that
+# owns the interfaces between subsystems and decides when the whole system may
+# go to the field. Its gates look across projects: subsystems are the projects
+# whose project.yaml says `role: subsystem`.
+#
+# A starting point written for ettle, not a reproduction of any standard. Edit
+# it to fit the programme. Items marked waivable: false can never be waived.
+
+phases: [integration, field, operation]
+
+gates:
+  - id: system-field-test
+    from: integration
+    to: field
+    title: Start the system field test
+    requires:
+      - id: subsystems-released
+        say: Every subsystem project passes its bench-exit gate
+        waivable: false
+        projects: {select: {role: subsystem}, gate: bench-exit}
+      - id: interfaces-owned
+        say: Every interface between subsystems has an owner
+        all: {kind: interface, where: {status: {ne: retired}}, require: {owner: {exists: true}}, min: 1}
+      - id: interfaces-verified
+        say: Every interface between subsystems is verified
+        all: {kind: interface, where: {status: {ne: retired}}, require: {status: verified}, min: 1}
+      - id: no-open-high-hazards
+        say: No high or critical hazard is open in any project of the programme
+        waivable: false
+        none: {kind: hazard, project: "*", where: {severity: [high, critical], status: open}}
+      - id: system-safety-case
+        say: The system safety case covering field operation is approved
+        waivable: false
+        exists: {kind: safety_case, where: {status: approved}}
+
+  - id: operation-go
+    from: field
+    to: operation
+    title: Hand the system over to operations
+    requires:
+      - id: field-evidence
+        say: Every must-have requirement verified in the field has a passing field test with evidence
+        each:
+          kind: requirement
+          where: {priority: must, verification: {contains: field}}
+          has: {kind: test_run, via: requirements, where: {stage: field, result: pass, evidence: {nonempty: true}}}
+      - id: subsystem-releases-hold
+        say: Every subsystem's release decision still holds
+        projects: {select: {role: subsystem}, gate: bench-exit, need: go}
+      - id: no-open-hazards
+        say: No hazard of medium severity or above is open in any project
+        waivable: false
+        none: {kind: hazard, project: "*", where: {severity: [medium, high, critical], status: open}}

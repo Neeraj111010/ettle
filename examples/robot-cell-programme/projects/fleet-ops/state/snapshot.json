@@ -1,0 +1,107 @@
+{
+  "as_of": "2027-03-01",
+  "attention": [
+    {
+      "level": "medium",
+      "ref": "issue:OPS-11",
+      "what": "blocked: Provision the site network VLAN for the cell controllers"
+    }
+  ],
+  "blocked": [
+    {
+      "ref": "issue:OPS-11",
+      "refs": [],
+      "title": "Provision the site network VLAN for the cell controllers",
+      "url": "https://example.atlassian.net/browse/OPS-11"
+    }
+  ],
+  "counts": {
+    "document": 1,
+    "hazard": 1,
+    "issue": 3,
+    "requirement": 2,
+    "test_run": 2
+  },
+  "decisions": [
+    {
+      "by": "ops-lead",
+      "decision": "go",
+      "event_id": "ev-efed7c8f427bcfb35c037d42",
+      "evidence_digest": "8d6fdeab5a6b451b93ac628bbbb2537f",
+      "from": "design",
+      "gate": "build-start",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "build",
+      "ts": "2027-02-10T16:00:00+00:00"
+    },
+    {
+      "by": "ops-lead",
+      "decision": "go",
+      "event_id": "ev-0aec9eed0367dbd19fafd3d9",
+      "evidence_digest": "b2559e2c6915a1b2ee939ac2a34a5687",
+      "from": "build",
+      "gate": "bench-start",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "bench",
+      "ts": "2027-02-12T16:00:00+00:00"
+    }
+  ],
+  "events": 12,
+  "firmware_drift": {},
+  "fleet": [],
+  "hazards": {
+    "open_by_severity": {},
+    "total": 1
+  },
+  "name": "Cell fleet operations",
+  "next_gates": [
+    {
+      "advisory_failing": [],
+      "blocking": [
+        "no-blocked-issues"
+      ],
+      "from": "bench",
+      "gate": "bench-exit",
+      "missing": {
+        "no-blocked-issues": "1 issue with state=open, blocked=true must be resolved"
+      },
+      "passed": false,
+      "title": "Release the subsystem to system integration",
+      "to": "released",
+      "waived": []
+    }
+  ],
+  "phase": "bench",
+  "problems": [],
+  "procurement": {
+    "critical_path_days": 0,
+    "critical_path_part": null,
+    "late": [],
+    "open": 0
+  },
+  "project": "fleet-ops",
+  "requirements": {
+    "by_status": {
+      "approved": 2
+    },
+    "total": 2
+  },
+  "sources": {
+    "docs": "2027-01-11T09:00:00+00:00",
+    "import:jira": "2027-03-01T09:00:00+00:00",
+    "manual": "2027-02-12T16:00:00+00:00",
+    "tests": "2027-02-25T09:00:00+00:00"
+  },
+  "tests": {
+    "by_stage": {
+      "bench": {
+        "pass": 2
+      }
+    },
+    "failing_latest": []
+  }
+}

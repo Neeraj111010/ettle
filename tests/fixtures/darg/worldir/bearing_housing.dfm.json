@@ -1,0 +1,69 @@
+{
+  "abstentions": [
+    {
+      "reason": "need a solid model; L0 carries a face inventory, not a solid",
+      "what": "wall thickness, draft and undercuts"
+    },
+    {
+      "reason": "STEP AP214 carries no material, so thresholds use the most permissive convention",
+      "what": "material"
+    }
+  ],
+  "advisory": 1,
+  "blocking": 0,
+  "compiler": {
+    "ir": "eir-0.1",
+    "name": "worldir",
+    "pipeline": 3,
+    "version": "0.1.0"
+  },
+  "findings": [
+    {
+      "basis": "1.5×D centre-to-edge is a MACHINING convention. FDM and injection-moulded parts routinely and acceptably sit under it, and this system does not know the process — so on a printed assembly treat this as a census, not a defect list.",
+      "detail": "closest hole to an edge is Ø15.98 at 20.00mm — 1.25×D, wanted 1.5×D; 1 hole(s) below the minimum",
+      "holes": [
+        "bc431000000000000000000000000000"
+      ],
+      "label": "Housing",
+      "part": "bc430100000000000000000000000000",
+      "rule": "edge-distance",
+      "severity": "advisory"
+    }
+  ],
+  "identity": {
+    "catalog": {
+      "digest": "cb7e4a2729870652dcc81e4196a54fa270d78f939fe2d598941b5b5c81361957",
+      "entries": 1444,
+      "families": [
+        "din653",
+        "din6912",
+        "iso10642",
+        "iso15",
+        "iso4017",
+        "iso4032",
+        "iso4035",
+        "iso4762",
+        "iso7040",
+        "iso7045",
+        "iso7089",
+        "iso7093",
+        "iso7380"
+      ],
+      "note": null,
+      "tables": 12
+    },
+    "providers": [
+      "catalog"
+    ]
+  },
+  "schema": "worldir.dfm.v1",
+  "skipped_identified_parts": [
+    "37570100000000000000000000000001"
+  ],
+  "source": {
+    "blake3": "10272594fc0c8a94e11e76d37ed3568c308cd158587e416dbd9c3a9215d5ee90",
+    "bytes": 12456,
+    "file": "bearing_housing.step"
+  },
+  "total": 1
+}

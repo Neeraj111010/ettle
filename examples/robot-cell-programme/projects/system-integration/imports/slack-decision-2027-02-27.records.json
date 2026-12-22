@@ -1,0 +1,25 @@
+{
+ "source": {
+  "connector": "slack",
+  "uri": "https://example.slack.com/archives/C0EXAMPLE1/p1803722400000100",
+  "retrieved_at": "2027-03-01T09:10:00Z"
+ },
+ "records": [
+  {
+   "kind": "evidence",
+   "id": "EV-SLACK-2027-02-27",
+   "fields": {
+    "type": "decision",
+    "title": "Remote restart only after a local acknowledgement at the cell",
+    "uri": "https://example.slack.com/archives/C0EXAMPLE1/p1803722400000100",
+    "recorded_on": "2027-02-27",
+    "supports": [
+     "hazard:HZ-02",
+     "interface:IF-03"
+    ],
+    "notes": "Agreed in #cell-integration by safety-lead, ops-lead and integration-lead. Not yet implemented."
+   },
+   "source_uri": "https://example.slack.com/archives/C0EXAMPLE1/p1803722400000100"
+  }
+ ]
+}

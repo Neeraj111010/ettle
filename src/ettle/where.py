@@ -69,6 +69,8 @@ def _show(v: Any) -> str:
         return "[" + ", ".join(_show(x) for x in v) + "]"
     if v is None:
         return "missing"
+    if isinstance(v, bool):
+        return "true" if v else "false"
     return str(v)
 
 

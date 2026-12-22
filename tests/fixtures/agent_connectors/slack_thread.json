@@ -1,0 +1,28 @@
+{
+ "channel": {
+  "id": "C0EXAMPLE2",
+  "name": "arm-cell"
+ },
+ "thread_ts": "1802419200.000100",
+ "permalink": "https://example.slack.com/archives/C0EXAMPLE2/p1802419200000100",
+ "messages": [
+  {
+   "user": "U0LEAD",
+   "user_name": "cell-lead",
+   "ts": "1802419200.000100",
+   "text": "Decision: we keep the vacuum gripper and add a pressure switch for ARM-7. Agreed?"
+  },
+  {
+   "user": "U0SAFE",
+   "user_name": "safety-lead",
+   "ts": "1802420100.000200",
+   "text": "Agreed. The switch must stop the arm, not only alarm."
+  },
+  {
+   "user": "U0LEAD",
+   "user_name": "cell-lead",
+   "ts": "1802421000.000300",
+   "text": "Noted. Tracking the switch install as ARM-18."
+  }
+ ]
+}

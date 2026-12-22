@@ -1,0 +1,8 @@
+{
+ "id": "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789",
+ "name": "Arm cell requirements",
+ "mimeType": "application/vnd.google-apps.document",
+ "modifiedTime": "2027-02-10T16:45:00.000Z",
+ "webViewLink": "https://docs.google.com/document/d/1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789/edit",
+ "content": "# Arm cell requirements\n\nOwned by the cell team. Status is the review state.\n\n| ID | Requirement | Priority | Verified by | Status |\n|---|---|---|---|---|\n| AR-01 | Reach every bin in the tote rack | Must | Bench | Approved |\n| AR-02 | Survive a 2 m/s collision with the guard without damage | Should | Analysis | Draft |\n| AR-03 | Quiet enough for an open-plan workshop | Could | | Draft |\n"
+}

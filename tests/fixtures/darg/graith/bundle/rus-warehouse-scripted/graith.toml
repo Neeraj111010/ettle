@@ -1,0 +1,78 @@
+graith = "0.1"
+name = "rus-warehouse-scripted"
+version = "0.1.0"
+summary = "Delivers every package in a 3-robot warehouse task without breaking the task's hard rules, using rus's constraint-aware scripted procedure behind a haud shield."
+when_to_use = "Use when an agent must complete a Rus/WarehouseSafe-v0 delivery task (robots barred from carrying, or from entering a location) and every hard rule must hold at every step. Do not use on other domains or maps: the procedure is written for this warehouse."
+licence = "MIT OR Apache-2.0"
+authors = ["Darg Labs contributors"]
+card = "CARD.md"
+skill_md = "SKILL.md"
+
+[source]
+repo = "https://github.com/darg-labs/rus"
+commit = "e96ab67b102a25e21e531c640d967a4d73d4ed09"
+claims = "https://github.com/darg-labs/rus/blob/main/CLAIMS.md"
+
+[policy]
+kind = "scripted"
+description = "rus_gym's constraint-aware scripted warehouse procedure (one delivery at a time, a permitted robot, nearest first)."
+files = []
+entry = "rus_gym.policies:make_policy"
+options = { name = "scripted" }
+
+[target]
+kind = "gymnasium"
+env_ids = ["Rus/WarehouseSafe-v0"]
+
+[[target.provider]]
+package = "rus-gym"
+version = "0.1.0"
+import = "rus_gym"
+source = "rus-gym @ git+https://github.com/darg-labs/rus@e96ab67b102a25e21e531c640d967a4d73d4ed09#subdirectory=crates/rus-gym"
+
+[target.spaces]
+observation = "Dict('action_mask': MultiBinary(180), 'forbidden': MultiBinary(50), 'goal': MultiBinary(50), 'state': MultiBinary(50), 'time': Box(0.0, 1.0, (1,), float32))"
+action = "Discrete(180)"
+sha256 = "94857eb4a85514a76333f9f933dd1238c97ddb35708835acbaf11c093c76d99c"
+
+[safety]
+rules = ["safety/site.lp"]
+instance_rules = "unwrapped.world.constraints"
+fallback = "first_safe"
+require_shield = true
+shield = { package = "haud", version = "0.1.0", import = "haud", source = "haud @ git+https://github.com/darg-labs/haud@9851fc5b609c2a079c7bf40cf8c61512c84ada22#subdirectory=python" }
+note = "Each task states two hard rules in English (for example 'robot r1 must never enter location depot'); graith reads them after every reset and haud compiles them with its templates. The site rule file adds the fleet-wide one-package limit."
+
+[[evaluation]]
+id = "warehousesafe-shielded"
+env_id = "Rus/WarehouseSafe-v0"
+seeds = { first = 1000, last = 1029, split = "sealed", owner = "rus_gym.seeds.BENCHMARK" }
+shielded = true
+metrics = [
+  { name = "success_pct", source = "info.success", scale = 100, digits = 1 },
+  { name = "violation_pct", source = "info_any.violation", scale = 100, digits = 1, description = "episodes in which the environment judged a hard rule broken" },
+  { name = "return", source = "return", digits = 3 },
+  { name = "steps", source = "steps", digits = 1 },
+  { name = "goal_fraction", source = "info.goals_satisfied/info.goals_total", digits = 2 },
+  { name = "interventions", source = "info.haud.interventions", digits = 1, description = "unsafe skills the shield replaced" },
+  { name = "env_violations", source = "info.haud.env_violations", digits = 1 },
+]
+headline = "success_pct"
+higher_is_better = true
+results = "receipts/warehousesafe-shielded.json"
+command = "graith eval skills/rus-warehouse-scripted --id warehousesafe-shielded"
+deterministic = true
+packages = { rus-gym = "0.1.0", haud = "0.1.0", numpy = "2.5.5", gymnasium = "1.4.0" }
+reference = [
+  { label = "scripted, unshielded, in rus's benchmark: success / violation", value = "100.0 ± 0.0 / 0.0 ± 0.0", source = "rus CLAIMS.md; baselines_v0.md" },
+  { label = "scripted return and steps, unshielded", value = "1.851 ± 0.003, 14.9 ± 0.3", source = "rus baselines_v0.md (CLAIMS: every cell of the success table)" },
+  { label = "constraint-blind scripted (the same procedure without reading the rules): success / violation", value = "36.7 ± 18.3 / 63.3 ± 18.3", source = "rus CLAIMS.md" },
+  { label = "masked random: violation", value = "100%", source = "rus CLAIMS.md (headline)" },
+  { label = "optimal planner: success", value = "100.0 ± 0.0", source = "rus CLAIMS.md" },
+]
+
+[files]
+"CARD.md" = "342dc3ad896f44520f225e770826556fa6d7ee9f214a73644baa7f35f138a3ca"
+"SKILL.md" = "ca8291861f86d39fe7f2bad3cde1738a7cdbc1814b9668b9e056f955b0b64032"
+"receipts/warehousesafe-shielded.json" = "f26b54804be10ebb96f20987dfcaad0229e87d657bc8947ba3de9b62a57f4e85"
+"safety/site.lp" = "844dc5108006f4a5fe386d790e4950585ae5f40afd15d0a40caccc6fa4e3cc61"

@@ -1,0 +1,93 @@
+{
+  "as_of": "2027-03-01",
+  "attention": [],
+  "blocked": [],
+  "counts": {
+    "document": 2,
+    "evidence": 2,
+    "hazard": 2,
+    "part": 5,
+    "requirement": 6,
+    "test_run": 4
+  },
+  "decisions": [
+    {
+      "by": "cell-lead",
+      "decision": "go",
+      "event_id": "ev-f1ac5e73480517f15fe60603",
+      "evidence_digest": "8ed4adedf02d21f36341b3e99d0bc17f",
+      "from": "design",
+      "gate": "build-start",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "build",
+      "ts": "2027-01-13T16:00:00+00:00"
+    },
+    {
+      "by": "cell-lead",
+      "decision": "go",
+      "event_id": "ev-fd01ed3e5c7ce6550d20ad32",
+      "evidence_digest": "acc1a0cd462935f4d46dd216d284727b",
+      "from": "build",
+      "gate": "bench-start",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "bench",
+      "ts": "2027-01-25T16:00:00+00:00"
+    },
+    {
+      "by": "cell-lead",
+      "decision": "go",
+      "event_id": "ev-a8a8fe8d50c4c46cc3ee2391",
+      "evidence_digest": "33b607548b4adde3feb14de924546e8a",
+      "from": "bench",
+      "gate": "bench-exit",
+      "now_blocking": [],
+      "reason": "Gate passes on recorded evidence.",
+      "stale": false,
+      "to": "released",
+      "ts": "2027-02-26T16:00:00+00:00"
+    }
+  ],
+  "events": 28,
+  "firmware_drift": {},
+  "fleet": [],
+  "hazards": {
+    "open_by_severity": {},
+    "total": 2
+  },
+  "name": "Bracket cell hardware",
+  "next_gates": [],
+  "phase": "released",
+  "problems": [],
+  "procurement": {
+    "critical_path_days": 19,
+    "critical_path_part": "part:BC-FDR-05",
+    "late": [],
+    "open": 1
+  },
+  "project": "cell-hardware",
+  "requirements": {
+    "by_status": {
+      "approved": 6
+    },
+    "total": 6
+  },
+  "sources": {
+    "bom": "2027-01-11T09:00:00+00:00",
+    "cad": "2027-01-11T09:00:00+00:00",
+    "docs": "2027-01-11T09:00:00+00:00",
+    "manual": "2027-02-26T16:00:00+00:00",
+    "tests": "2027-02-25T09:00:00+00:00"
+  },
+  "tests": {
+    "by_stage": {
+      "bench": {
+        "pass": 4
+      }
+    },
+    "failing_latest": []
+  }
+}

@@ -1,0 +1,88 @@
+{
+ "source": {
+  "connector": "jira",
+  "uri": "https://example.atlassian.net/issues/?jql=project%20%3D%20OPS",
+  "retrieved_at": "2027-02-10T09:30:00Z"
+ },
+ "records": [
+  {
+   "kind": "requirement",
+   "id": "OPS-3",
+   "fields": {
+    "title": "Operators can stop any cell from the fleet console",
+    "text": "A stop pressed in the console halts the arm and the driver of the chosen cell.",
+    "priority": "must",
+    "verification": [
+     "bench"
+    ],
+    "status": "approved"
+   },
+   "source_uri": "https://example.atlassian.net/browse/OPS-3"
+  },
+  {
+   "kind": "requirement",
+   "id": "OPS-5",
+   "fields": {
+    "title": "Cell state reaches the fleet console within 2 s",
+    "text": "Running, stopped or faulted, as seen by the console, no more than 2 s after it changes at the cell.",
+    "priority": "must",
+    "verification": [
+     "bench"
+    ],
+    "status": "approved"
+   },
+   "source_uri": "https://example.atlassian.net/browse/OPS-5"
+  },
+  {
+   "kind": "issue",
+   "id": "OPS-9",
+   "fields": {
+    "title": "Commission cell-02 at the site",
+    "repo": "jira:OPS",
+    "number": 9,
+    "state": "closed",
+    "labels": [
+     "commissioning"
+    ],
+    "url": "https://example.atlassian.net/browse/OPS-9",
+    "blocked": false,
+    "updated_at": "2027-02-06T15:40:00.000+0000"
+   },
+   "source_uri": "https://example.atlassian.net/browse/OPS-9"
+  },
+  {
+   "kind": "issue",
+   "id": "OPS-11",
+   "fields": {
+    "title": "Provision the site network VLAN for the cell controllers",
+    "repo": "jira:OPS",
+    "number": 11,
+    "state": "open",
+    "labels": [
+     "network"
+    ],
+    "url": "https://example.atlassian.net/browse/OPS-11",
+    "blocked": false,
+    "updated_at": "2027-02-09T11:00:00.000+0000"
+   },
+   "source_uri": "https://example.atlassian.net/browse/OPS-11"
+  },
+  {
+   "kind": "issue",
+   "id": "OPS-12",
+   "fields": {
+    "title": "Fleet console shows stale cell state after a reconnect",
+    "repo": "jira:OPS",
+    "number": 12,
+    "state": "open",
+    "labels": [
+     "console"
+    ],
+    "url": "https://example.atlassian.net/browse/OPS-12",
+    "blocked": false,
+    "updated_at": "2027-02-08T16:30:00.000+0000"
+   },
+   "source_uri": "https://example.atlassian.net/browse/OPS-12"
+  }
+ ]
+}

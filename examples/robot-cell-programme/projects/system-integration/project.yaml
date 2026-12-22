@@ -1,0 +1,11 @@
+name: Bracket cell system integration
+role: integration
+description: >-
+  Joins the cell hardware, the assembly skill and fleet operations into one
+  system. Owns the interfaces between them, the system hazards and safety case,
+  and the gate into the system field test, which looks at every subsystem.
+phase: integration
+as_of: 2027-03-01
+gates: gates.yaml
+sources:
+  - {name: docs, type: docs, path: docs}

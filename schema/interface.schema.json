@@ -1,0 +1,205 @@
+{
+  "additionalProperties": true,
+  "description": "An interface-control record: what passes between two subsystems, who owns it, and\nhow far it has got. ``a`` and ``b`` name the subsystems, usually by project slug.",
+  "properties": {
+    "a": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "One side: a subsystem, usually a project slug.",
+      "title": "A"
+    },
+    "b": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The other side.",
+      "title": "B"
+    },
+    "doc": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Where the object is written down.",
+      "title": "Doc"
+    },
+    "exchanges": {
+      "description": "What passes across: signals, messages, loads, fixings, e.g. 'ROS 2 topic /cell/state'.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Exchanges",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    },
+    "owner": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "A role or handle, e.g. 'safety-lead'.",
+      "title": "Owner"
+    },
+    "refs": {
+      "description": "Other objects, as kind:id.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Refs",
+      "type": "array"
+    },
+    "requirements": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "spec": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Where the interface is specified: a document ref or a URL.",
+      "title": "Spec"
+    },
+    "spec_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The spec document's sha256 when the interface was agreed; a later change is flagged.",
+      "title": "Spec Sha256"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "enum": [
+            "draft",
+            "proposed",
+            "agreed",
+            "implemented",
+            "verified",
+            "changed",
+            "superseded",
+            "retired"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Status"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title"
+    },
+    "type": {
+      "anyOf": [
+        {
+          "enum": [
+            "mechanical",
+            "electrical",
+            "power",
+            "data",
+            "software",
+            "network",
+            "safety",
+            "process",
+            "other"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Type"
+    },
+    "verified_by": {
+      "description": "Test runs or evidence, as kind:id, or project/kind:id in another project.",
+      "items": {
+        "type": "string"
+      },
+      "title": "Verified By",
+      "type": "array"
+    },
+    "version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Version"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "Interface",
+  "type": "object"
+}

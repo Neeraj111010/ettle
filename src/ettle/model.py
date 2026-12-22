@@ -3,9 +3,9 @@
 Two layers:
 
 * ``Event`` is the only thing ever written. The log of events is the truth.
-* Lifecycle objects (requirements, parts, robots, calibrations, hazards, safety
-  cases, test runs, datasets, models, evidence, issues, documents, waivers) are
-  what you get by folding the log. Each kind has a pydantic model, so the shape
+* Lifecycle objects (requirements, interfaces, parts, robots, calibrations,
+  hazards, safety cases, test runs, datasets, models, evidence, issues,
+  documents, waivers) are what you get by folding the log. Each kind has a pydantic model, so the shape
   is checked and exported as JSON Schema.
 
 Every model allows extra fields: a team can record more than ettle knows about
@@ -72,6 +72,11 @@ class Event(BaseModel):
     source_key: Optional[str] = None  # which configured source (its name in project.yaml)
     locator: Optional[str] = None  # file path, URL, or proposal id: where the fact came from
     actor: Optional[str] = None  # a handle or role; never required
+    provenance: Optional[dict[str, Any]] = Field(
+        None,
+        description="For imported facts: where they were read (connector, uri, record_uri, "
+        "retrieved_at) and the proposal that brought them in.",
+    )
 
     @property
     def ref(self) -> str:
@@ -79,6 +84,8 @@ class Event(BaseModel):
 
     def with_id(self) -> Event:
         body = self.model_dump(mode="json", exclude={"id"})
+        if body.get("provenance") is None:  # ids of events without provenance stay as they were
+            body.pop("provenance", None)
         self.id = "ev-" + digest(body, 24)
         return self
 
@@ -86,6 +93,10 @@ class Event(BaseModel):
 # --------------------------------------------------------------------------- refs
 
 REF_RE = re.compile(r"^(?P<kind>[a-z][a-z_]*):(?P<id>.+)$")
+
+
+#: a reference into another project of the same workspace, e.g. cell-hardware/requirement:CELL-REACH
+CROSS_REF_RE = re.compile(r"^(?P<project>[a-z0-9][a-z0-9-]{0,62})/(?P<kind>[a-z][a-z_]*):(?P<id>.+)$")
 
 
 def split_ref(ref: str) -> tuple[str, str]:
@@ -121,6 +132,34 @@ class Requirement(LifecycleObject):
     )
     status: Optional[Literal["draft", "approved", "verified", "dropped"]] = None
     parent: Optional[str] = None
+
+
+class Interface(LifecycleObject):
+    """An interface-control record: what passes between two subsystems, who owns it, and
+    how far it has got. ``a`` and ``b`` name the subsystems, usually by project slug."""
+
+    a: Optional[str] = Field(None, description="One side: a subsystem, usually a project slug.")
+    b: Optional[str] = Field(None, description="The other side.")
+    type: Optional[
+        Literal["mechanical", "electrical", "power", "data", "software", "network", "safety", "process", "other"]
+    ] = None
+    exchanges: list[str] = Field(
+        default_factory=list,
+        description="What passes across: signals, messages, loads, fixings, e.g. 'ROS 2 topic /cell/state'.",
+    )
+    spec: Optional[str] = Field(None, description="Where the interface is specified: a document ref or a URL.")
+    spec_sha256: Optional[str] = Field(
+        None, description="The spec document's sha256 when the interface was agreed; a later change is flagged."
+    )
+    version: Optional[str] = None
+    status: Optional[
+        Literal["draft", "proposed", "agreed", "implemented", "verified", "changed", "superseded", "retired"]
+    ] = None
+    requirements: list[str] = Field(default_factory=list)
+    verified_by: list[str] = Field(
+        default_factory=list,
+        description="Test runs or evidence, as kind:id, or project/kind:id in another project.",
+    )
 
 
 class Part(LifecycleObject):
@@ -287,6 +326,7 @@ class GenericObject(LifecycleObject):
 
 KINDS: dict[str, type[LifecycleObject]] = {
     "requirement": Requirement,
+    "interface": Interface,
     "part": Part,
     "robot": Robot,
     "calibration": Calibration,

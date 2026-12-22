@@ -1,0 +1,58 @@
+{
+  "abstentions": [
+    {
+      "reason": "need a solid model; L0 carries a face inventory, not a solid",
+      "what": "wall thickness, draft and undercuts"
+    },
+    {
+      "reason": "STEP AP214 carries no material, so thresholds use the most permissive convention",
+      "what": "material"
+    }
+  ],
+  "advisory": 0,
+  "blocking": 0,
+  "compiler": {
+    "ir": "eir-0.1",
+    "name": "worldir",
+    "pipeline": 3,
+    "version": "0.1.0"
+  },
+  "findings": [],
+  "identity": {
+    "catalog": {
+      "digest": "cb7e4a2729870652dcc81e4196a54fa270d78f939fe2d598941b5b5c81361957",
+      "entries": 1444,
+      "families": [
+        "din653",
+        "din6912",
+        "iso10642",
+        "iso15",
+        "iso4017",
+        "iso4032",
+        "iso4035",
+        "iso4762",
+        "iso7040",
+        "iso7045",
+        "iso7089",
+        "iso7093",
+        "iso7380"
+      ],
+      "note": null,
+      "tables": 12
+    },
+    "providers": [
+      "catalog"
+    ]
+  },
+  "schema": "worldir.dfm.v1",
+  "skipped_identified_parts": [
+    "f4c80100000000000000000000000001",
+    "179a0100000000000000000000000002"
+  ],
+  "source": {
+    "blake3": "300a89da593ada13e085f5082511ef8a4d107769d528448bcacfe41969d3035f",
+    "bytes": 23006,
+    "file": "plate_bracket.step"
+  },
+  "total": 0
+}

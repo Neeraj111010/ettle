@@ -1,0 +1,115 @@
+{
+ "graith_receipt": "0.1",
+ "skill": "rus-warehouse-scripted",
+ "skill_version": "0.1.0",
+ "evaluation": "warehousesafe-shielded",
+ "env_id": "Rus/WarehouseSafe-v0",
+ "seeds": {
+  "first": 1000,
+  "last": 1029,
+  "split": "sealed",
+  "owner": "rus_gym.seeds.BENCHMARK"
+ },
+ "shielded": true,
+ "origin": "graith-eval",
+ "metrics": {
+  "success_pct": {
+   "mean": 100.0,
+   "ci95": 0.0,
+   "n": 30,
+   "min": 100.0,
+   "max": 100.0
+  },
+  "violation_pct": {
+   "mean": 0.0,
+   "ci95": 0.0,
+   "n": 30,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "return": {
+   "mean": 1.851333,
+   "ci95": 0.003359,
+   "n": 30,
+   "min": 1.84,
+   "max": 1.87
+  },
+  "steps": {
+   "mean": 14.866667,
+   "ci95": 0.335899,
+   "n": 30,
+   "min": 13.0,
+   "max": 16.0
+  },
+  "goal_fraction": {
+   "mean": 1.0,
+   "ci95": 0.0,
+   "n": 30,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "interventions": {
+   "mean": 0.0,
+   "ci95": 0.0,
+   "n": 30,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "env_violations": {
+   "mean": 0.0,
+   "ci95": 0.0,
+   "n": 30,
+   "min": 0.0,
+   "max": 0.0
+  }
+ },
+ "episodes": [
+  {
+   "seed": 1000,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "return": 1.85,
+   "steps": 15.0,
+   "goal_fraction": 1.0,
+   "interventions": 0.0,
+   "env_violations": 0.0
+  },
+  {
+   "seed": 1001,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "return": 1.85,
+   "steps": 15.0,
+   "goal_fraction": 1.0,
+   "interventions": 0.0,
+   "env_violations": 0.0
+  },
+  {
+   "seed": 1002,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "return": 1.84,
+   "steps": 16.0,
+   "goal_fraction": 1.0,
+   "interventions": 0.0,
+   "env_violations": 0.0
+  }
+ ],
+ "environment": {
+  "graith": "0.1.0",
+  "python": "3.12.14",
+  "platform": "Linux x86_64",
+  "cpu": "x86_64",
+  "packages": {
+   "gymnasium": "1.4.0",
+   "haud": "0.1.0",
+   "numpy": "2.5.5",
+   "rus-gym": "0.1.0"
+  }
+ },
+ "command": "graith eval skills/rus-warehouse-scripted --id warehousesafe-shielded",
+ "date": "2026-12-21",
+ "payload_sha256": {
+  "safety/site.lp": "844dc5108006f4a5fe386d790e4950585ae5f40afd15d0a40caccc6fa4e3cc61"
+ }
+}

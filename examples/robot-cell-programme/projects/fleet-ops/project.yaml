@@ -1,0 +1,12 @@
+name: Cell fleet operations
+role: subsystem
+description: >-
+  Running the cells at the site: the fleet console, commissioning and the site
+  network. Its requirements and issues live in a Jira project and are brought in
+  by a coding agent through its own Jira connector (see imports/).
+phase: design
+as_of: 2027-03-01
+gates: gates.yaml
+sources:
+  - {name: docs, type: docs, path: docs}
+  - {name: tests, type: csv, kind: test_run, path: tests.csv}

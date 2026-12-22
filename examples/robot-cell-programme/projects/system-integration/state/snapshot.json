@@ -1,0 +1,72 @@
+{
+  "as_of": "2027-03-01",
+  "attention": [
+    {
+      "level": "high",
+      "ref": "hazard:HZ-02",
+      "what": "open high hazard: The console restarts a cell that an operator stopped at the cell"
+    }
+  ],
+  "blocked": [],
+  "counts": {
+    "document": 4,
+    "hazard": 2,
+    "interface": 3,
+    "requirement": 2,
+    "safety_case": 1
+  },
+  "decisions": [],
+  "events": 12,
+  "firmware_drift": {},
+  "fleet": [],
+  "hazards": {
+    "open_by_severity": {
+      "high": 1
+    },
+    "total": 2
+  },
+  "name": "Bracket cell system integration",
+  "next_gates": [
+    {
+      "advisory_failing": [],
+      "blocking": [
+        "subsystems-released",
+        "interfaces-verified",
+        "no-open-high-hazards"
+      ],
+      "from": "integration",
+      "gate": "system-field-test",
+      "missing": {
+        "interfaces-verified": "2 of 3 interface do not meet status=verified",
+        "no-open-high-hazards": "1 hazard with severity in [high, critical], status=open must be resolved",
+        "subsystems-released": "2 of 3 projects do not meet gate bench-exit"
+      },
+      "passed": false,
+      "title": "Start the system field test",
+      "to": "field",
+      "waived": []
+    }
+  ],
+  "phase": "integration",
+  "problems": [],
+  "procurement": {
+    "critical_path_days": 0,
+    "critical_path_part": null,
+    "late": [],
+    "open": 0
+  },
+  "project": "system-integration",
+  "requirements": {
+    "by_status": {
+      "approved": 2
+    },
+    "total": 2
+  },
+  "sources": {
+    "docs": "2027-01-11T09:00:00+00:00"
+  },
+  "tests": {
+    "by_stage": {},
+    "failing_latest": []
+  }
+}

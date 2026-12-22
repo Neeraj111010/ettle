@@ -57,6 +57,20 @@
       "title": "Project",
       "type": "string"
     },
+    "provenance": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "For imported facts: where they were read (connector, uri, record_uri, retrieved_at) and the proposal that brought them in.",
+      "title": "Provenance"
+    },
     "source": {
       "default": "manual",
       "title": "Source",

@@ -22,6 +22,7 @@ from typing import Any
 from ettle.fold import fold
 from ettle.gates import check_gate, current_phase, load_gates, next_gates
 from ettle.model import digest
+from ettle.programme import Programme
 from ettle.store.grite import run_grite
 from ettle.workspace import Workspace
 
@@ -82,7 +83,7 @@ def work_sync(ws: Workspace, slug: str, gate_id: str | None, as_of: date, dry_ru
     have = {} if dry_run else _existing(ws.root, slug)
     actions = []
     for g in targets:
-        res = check_gate(st, gates, g.id, as_of, phase)
+        res = check_gate(st, gates, g.id, as_of, phase, programme=Programme(ws), project=slug)
         for item in res["items"]:
             key = (g.id, item["id"])
             cur = have.get(key)

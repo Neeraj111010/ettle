@@ -1,0 +1,12 @@
+# An ettle workspace for a fictional robotics programme: a screwdriving cell
+# that assembles plate brackets, built as three subsystem projects and one
+# integration project. Every name, date and result here is invented. The CAD
+# analysis in cell-hardware/worldir/ is worldir's real output on worldir's own
+# invented test part (plate_bracket.step).
+version: 1
+name: Bracket cell programme
+description: >-
+  A fictional programme: cell hardware, an assembly skill and fleet operations,
+  integrated into one system that is heading for a field test.
+store: jsonl
+projects_dir: projects

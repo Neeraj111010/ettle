@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from ettle.model import Event, validate_object
+from ettle.model import CROSS_REF_RE, Event, validate_object
 
 
 @dataclass
@@ -29,10 +29,14 @@ class Obj:
     sources: list[str] = field(default_factory=list)
     creator: str | None = None  # source_key (or source) of the first event
     event_ids: list[str] = field(default_factory=list)
+    #: where imported fields came from (one entry per distinct import)
+    provenance: list[dict[str, Any]] = field(default_factory=list)
+    #: the project an object belongs to, set only when a gate looks across projects
+    scope: str | None = None
 
     @property
     def ref(self) -> str:
-        return f"{self.kind}:{self.id}"
+        return f"{self.scope}/{self.kind}:{self.id}" if self.scope else f"{self.kind}:{self.id}"
 
     def get(self, path: str, default: Any = None) -> Any:
         if path == "id":
@@ -56,6 +60,10 @@ class Obj:
             "updated": self.updated.isoformat() if self.updated else None,
             "sources": self.sources,
         }
+        if self.provenance:
+            d["provenance"] = self.provenance
+        if self.scope:
+            d["project"] = self.scope
         if history:
             d["event_ids"] = self.event_ids
         return d
@@ -129,6 +137,7 @@ REF_FIELDS: dict[str, dict[str, str]] = {
     "dataset": {"robots": "robot"},
     "evidence": {"supports": "*"},
     "requirement": {"parent": "requirement"},
+    "interface": {"requirements": "requirement", "verified_by": "*", "spec": "*"},
 }
 
 
@@ -140,13 +149,24 @@ def _as_ref(value: str, target: str) -> str | None:
     return f"{target}:{value}"
 
 
-def _refs_of(o: Obj) -> list[str]:
-    out = [r for r in o.fields.get("refs", []) or [] if isinstance(r, str) and ":" in r]
+def _refs_of(o: Obj, cross: bool = False) -> list[str]:
+    """References an object makes. Local ones by default; with ``cross``, only the
+    references into other projects (``project/kind:id``)."""
+    out = []
+    for r in o.fields.get("refs", []) or []:
+        if isinstance(r, str) and ":" in r and bool(CROSS_REF_RE.match(r)) == cross:
+            out.append(r)
     for fname, target in REF_FIELDS.get(o.kind, {}).items():
         v = o.fields.get(fname)
         vals = v if isinstance(v, list) else ([v] if v else [])
         for x in vals:
-            if isinstance(x, str) and not x.startswith(("http://", "https://", "file:")):
+            if not isinstance(x, str) or x.startswith(("http://", "https://", "file:")):
+                continue
+            if CROSS_REF_RE.match(x):
+                if cross:
+                    out.append(x)
+                continue
+            if not cross:
                 r = _as_ref(x, target)
                 if r:
                     out.append(r)
@@ -185,6 +205,10 @@ def fold(events: list[Event]) -> State:
         o.event_ids.append(e.id)
         if sk not in o.sources:
             o.sources.append(sk)
+        if e.provenance:
+            prov = {k: v for k, v in e.provenance.items() if k != "proposal"}
+            if prov not in [{k: v for k, v in p.items() if k != "proposal"} for p in o.provenance]:
+                o.provenance.append(dict(e.provenance))
         if e.op == "retire":
             o.retired = True
             st.contributed.pop((sk, ref), None)

@@ -1,0 +1,2 @@
+id,stage,requirements,result,run_on,environment,evidence,notes
+BEN-S01,bench,SK-03,fail,2027-02-24,cell bench rig,reports/ben-s01.html,2 of 30 screws cross-threaded on the first thread

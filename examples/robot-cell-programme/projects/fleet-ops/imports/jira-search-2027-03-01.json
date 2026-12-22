@@ -1,0 +1,136 @@
+{
+ "jql": "project = OPS ORDER BY key",
+ "startAt": 0,
+ "maxResults": 50,
+ "total": 5,
+ "names": {
+  "customfield_10050": "MoSCoW",
+  "customfield_10051": "Verification"
+ },
+ "issues": [
+  {
+   "key": "OPS-3",
+   "self": "https://example.atlassian.net/rest/api/3/issue/OPS-3",
+   "fields": {
+    "summary": "Operators can stop any cell from the fleet console",
+    "issuetype": {
+     "name": "Requirement"
+    },
+    "status": {
+     "name": "Approved"
+    },
+    "priority": {
+     "name": "High"
+    },
+    "labels": [],
+    "updated": "2027-01-30T10:12:00.000+0000",
+    "description": "A stop pressed in the console halts the arm and the driver of the chosen cell.",
+    "customfield_10050": {
+     "value": "Must"
+    },
+    "customfield_10051": [
+     {
+      "value": "Bench"
+     }
+    ]
+   }
+  },
+  {
+   "key": "OPS-5",
+   "self": "https://example.atlassian.net/rest/api/3/issue/OPS-5",
+   "fields": {
+    "summary": "Cell state reaches the fleet console within 2 s",
+    "issuetype": {
+     "name": "Requirement"
+    },
+    "status": {
+     "name": "Approved"
+    },
+    "priority": {
+     "name": "Medium"
+    },
+    "labels": [],
+    "updated": "2027-01-30T10:20:00.000+0000",
+    "description": "Running, stopped or faulted, as seen by the console, no more than 2 s after it changes at the cell.",
+    "customfield_10050": {
+     "value": "Must"
+    },
+    "customfield_10051": [
+     {
+      "value": "Bench"
+     }
+    ]
+   }
+  },
+  {
+   "key": "OPS-9",
+   "self": "https://example.atlassian.net/rest/api/3/issue/OPS-9",
+   "fields": {
+    "summary": "Commission cell-02 at the site",
+    "issuetype": {
+     "name": "Task"
+    },
+    "status": {
+     "name": "Done"
+    },
+    "priority": {
+     "name": "Medium"
+    },
+    "labels": [
+     "commissioning"
+    ],
+    "updated": "2027-02-06T15:40:00.000+0000",
+    "description": null,
+    "customfield_10050": null,
+    "customfield_10051": null
+   }
+  },
+  {
+   "key": "OPS-11",
+   "self": "https://example.atlassian.net/rest/api/3/issue/OPS-11",
+   "fields": {
+    "summary": "Provision the site network VLAN for the cell controllers",
+    "issuetype": {
+     "name": "Task"
+    },
+    "status": {
+     "name": "Blocked"
+    },
+    "priority": {
+     "name": "Medium"
+    },
+    "labels": [
+     "network",
+     "blocked"
+    ],
+    "updated": "2027-02-27T09:05:00.000+0000",
+    "description": "Waiting on the site IT change window.",
+    "customfield_10050": null,
+    "customfield_10051": null
+   }
+  },
+  {
+   "key": "OPS-12",
+   "self": "https://example.atlassian.net/rest/api/3/issue/OPS-12",
+   "fields": {
+    "summary": "Fleet console shows stale cell state after a reconnect",
+    "issuetype": {
+     "name": "Bug"
+    },
+    "status": {
+     "name": "Open"
+    },
+    "priority": {
+     "name": "High"
+    },
+    "labels": [
+     "console"
+    ],
+    "updated": "2027-02-08T16:30:00.000+0000",
+    "description": null,
+    "customfield_10050": null,
+    "customfield_10051": null
+   }
+  }
+ ]
+}

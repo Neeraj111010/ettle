@@ -1,0 +1,5 @@
+id,stage,requirements,result,run_on,environment,evidence
+BEN-C01,bench,BRACKET-REACH,pass,2027-02-18,cell bench rig,reports/ben-c01.html
+BEN-C02,bench,BRACKET-REPEATABILITY,pass,2027-02-18,cell bench rig,reports/ben-c02.html
+BEN-C03,bench,BRACKET-DOF;BRACKET-DRIVERS,pass,2027-02-19,cell bench rig,reports/ben-c03.html
+BEN-C04,bench,CH-01,pass,2027-02-19,cell bench rig,reports/ben-c04.html

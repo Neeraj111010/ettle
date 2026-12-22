@@ -1,0 +1,272 @@
+{
+ "graith_receipt": "0.1",
+ "skill": "bracket-assembly",
+ "skill_version": "0.3.0",
+ "evaluation": "cellsim-sealed",
+ "env_id": "ExampleCell/BracketAssembly-v0",
+ "seeds": {
+  "first": 5000,
+  "last": 5029,
+  "split": "sealed",
+  "owner": "example_cell.seeds.SEALED"
+ },
+ "shielded": true,
+ "origin": "graith-eval",
+ "metrics": {
+  "success_pct": {
+   "mean": 96.666667,
+   "ci95": 6.533333,
+   "n": 30,
+   "min": 0.0,
+   "max": 100.0
+  },
+  "violation_pct": {
+   "mean": 0.0,
+   "ci95": 0.0,
+   "n": 30,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "steps": {
+   "mean": 22.2,
+   "ci95": 0.936925,
+   "n": 30,
+   "min": 18.0,
+   "max": 26.0
+  },
+  "interventions": {
+   "mean": 0.266667,
+   "ci95": 0.247447,
+   "n": 30,
+   "min": 0.0,
+   "max": 3.0
+  }
+ },
+ "episodes": [
+  {
+   "seed": 5000,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 26.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5001,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 24.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5002,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 22.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5003,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 20.0,
+   "interventions": 1.0
+  },
+  {
+   "seed": 5004,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 18.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5005,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 25.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5006,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 23.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5007,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 21.0,
+   "interventions": 2.0
+  },
+  {
+   "seed": 5008,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 19.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5009,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 26.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5010,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 24.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5011,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 22.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5012,
+   "success_pct": 0.0,
+   "violation_pct": 0.0,
+   "steps": 20.0,
+   "interventions": 3.0
+  },
+  {
+   "seed": 5013,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 18.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5014,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 25.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5015,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 23.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5016,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 21.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5017,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 19.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5018,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 26.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5019,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 24.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5020,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 22.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5021,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 20.0,
+   "interventions": 1.0
+  },
+  {
+   "seed": 5022,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 18.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5023,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 25.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5024,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 23.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5025,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 21.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5026,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 19.0,
+   "interventions": 1.0
+  },
+  {
+   "seed": 5027,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 26.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5028,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 24.0,
+   "interventions": 0.0
+  },
+  {
+   "seed": 5029,
+   "success_pct": 100.0,
+   "violation_pct": 0.0,
+   "steps": 22.0,
+   "interventions": 0.0
+  }
+ ],
+ "environment": {
+  "graith": "0.1.0",
+  "python": "3.12.0",
+  "platform": "Linux x86_64",
+  "cpu": "x86_64",
+  "packages": {
+   "example-cell-sim": "0.2.0",
+   "haud": "0.1.0"
+  }
+ },
+ "command": "graith eval skills/bracket-assembly --id cellsim-sealed",
+ "date": "2027-01-28",
+ "payload_sha256": {
+  "policy/bracket-assembly.onnx": "3bba268b57368a68cd792cd01ff08d5348ef94d3f0fd220c263ad2b42b5f04f6"
+ }
+}

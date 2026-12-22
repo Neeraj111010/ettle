@@ -1,0 +1,111 @@
+{
+  "abstentions": [
+    {
+      "reason": "no part carries a computed volume (STEP does not record one); a bounding-box substitute is refused because it overstates mass by orders of magnitude",
+      "what": "payload"
+    },
+    {
+      "reason": "capability only: no robot model, swept volume or grasp is checked",
+      "what": "collision, reachability and grasp"
+    }
+  ],
+  "approaches": [
+    {
+      "direction": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "operations": 2,
+      "stacks": [
+        "00002200000000000000000000000000",
+        "00002200000000000000000000000001"
+      ]
+    }
+  ],
+  "compiler": {
+    "ir": "eir-0.1",
+    "name": "worldir",
+    "pipeline": 3,
+    "version": "0.1.0"
+  },
+  "dof": 4,
+  "drivers": [
+    {
+      "operations": 2,
+      "tool": "hex 2.5 mm"
+    }
+  ],
+  "envelope_mm": [
+    45.0,
+    20.0,
+    6.0
+  ],
+  "heaviest_part": null,
+  "identity": {
+    "catalog": {
+      "digest": "cb7e4a2729870652dcc81e4196a54fa270d78f939fe2d598941b5b5c81361957",
+      "entries": 1444,
+      "families": [
+        "din653",
+        "din6912",
+        "iso10642",
+        "iso15",
+        "iso4017",
+        "iso4032",
+        "iso4035",
+        "iso4762",
+        "iso7040",
+        "iso7045",
+        "iso7089",
+        "iso7093",
+        "iso7380"
+      ],
+      "note": null,
+      "tables": 12
+    },
+    "providers": [
+      "catalog"
+    ]
+  },
+  "insertions": 4,
+  "median_clearance_mm": 0.5,
+  "notes": [
+    "Envelope spans instance ORIGINS. Parts extend beyond their origins, so this is a lower bound on the volume a cell must cover.",
+    "No payload stated: no part carried a computed volume. STEP does not record one and this pass will not substitute a bounding box, which overstated a Trident node by six orders of magnitude.",
+    "Every screw drives along ONE axis, so four degrees of freedom suffice — a SCARA can build this and a six-axis arm is capability nobody is using.",
+    "Density assumed: 7.85 g/cm³ for the 2 catalogue-identified parts, 1.24 g/cm³ for the rest. AP214 carries no material."
+  ],
+  "only_repeatability_blocks": false,
+  "payload_g": null,
+  "place_ops": 2,
+  "reach_mm": 24.804234,
+  "repeatability_mm": 0.1,
+  "robot_classes": [
+    {
+      "class": "SCARA, 4-axis",
+      "suitable": true,
+      "why_not": null
+    },
+    {
+      "class": "6-axis industrial",
+      "suitable": true,
+      "why_not": null
+    },
+    {
+      "class": "collaborative 6-axis",
+      "suitable": true,
+      "why_not": null
+    }
+  ],
+  "schema": "worldir.cell.v1",
+  "screw_ops": 2,
+  "source": {
+    "blake3": "300a89da593ada13e085f5082511ef8a4d107769d528448bcacfe41969d3035f",
+    "bytes": 23006,
+    "file": "plate_bracket.step"
+  },
+  "tightest_fit": "iso7093:M16 Ø3.40 in iso4762:M3x8 Ø3.00, 0.400mm",
+  "tightest_fit_coaxial": "00002100000000000000000000000001",
+  "unknown_driver_ops": 0
+}
