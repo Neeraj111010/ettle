@@ -61,3 +61,25 @@ def test_doctor_and_audit(example, capsys):
     code, out, _ = run(capsys, "doctor", "--root", root, "--json")
     assert code == 0 and json.loads(out)["data"]["healthy"]
     assert run(capsys, "audit", "verify", SLUG, "--root", root)[0] == 0
+
+
+def test_missing_csv_id_warnings_in_sync_and_doctor(example, capsys):
+    root = str(example.root)
+    path = example.project_dir(SLUG) / "robots.csv"
+    original = path.read_text()
+    line = len(original.splitlines()) + 1
+    path.write_text(original.rstrip("\n") + "\n,missing\n")
+    warning = f'robots.csv:{line}: no value in id column "id"'
+    for command in ("sync", "doctor"):
+        code, out, _ = run(capsys, command, SLUG, "--root", root)
+        assert code == 0 and warning in out
+        code, out, _ = run(capsys, command, SLUG, "--root", root, "--json")
+        assert code == 0
+        data = json.loads(out)["data"]
+        if command == "sync":
+            assert data["written"] == 0
+            robots = next(s for s in data["sources"] if s["name"] == "robots")
+            assert robots["records"] == 3
+            assert robots["warnings"] == [warning]
+        else:
+            assert data["projects"][0]["source_warnings"]["robots"] == [warning]

@@ -77,3 +77,15 @@ def test_docs_table_front_matter_and_refs(example):
     req = ops.show(example, SLUG, "requirement:REQ-03")
     assert req["fields"]["verification"] == ["sim", "bench", "field"]
     assert "test_run:BEN-032" in req["referenced_by"]
+
+
+def test_csv_unmapped_id_is_reported_without_changing_raw_data(tmp_path):
+    from ettle.connectors.tables import CsvConnector
+
+    raw = {"path": "parts.csv", "text": "Code,Other,Name\nP1,,motor\n,P2,sensor\n"}
+    connector = CsvConnector("parts", {"kind": "part", "columns": {"Code": "id"}}, tmp_path)
+    records, warnings = connector.normalize_with_warnings(raw)
+    assert [r.object_id for r in records] == ["P1"]
+    assert warnings == ['parts.csv:3: no value in id column "id"']
+    assert connector.normalize(raw) == records
+    assert connector.normalize_with_warnings(raw) == (records, warnings)

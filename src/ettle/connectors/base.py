@@ -39,6 +39,7 @@ class FetchResult:
     complete: bool = True
     watermark: Any = None
     records: list[Record] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
 
 
 class Connector(ABC):
@@ -63,9 +64,13 @@ class Connector(ABC):
     @abstractmethod
     def normalize(self, raw: Any) -> list[Record]: ...
 
+    def normalize_with_warnings(self, raw: Any) -> tuple[list[Record], list[str]]:
+        return self.normalize(raw), []
+
     def run(self, watermark: Any = None) -> FetchResult:
         res = self.fetch(watermark)
-        res.records = self.normalize(res.raw)
+        res.records, warnings = self.normalize_with_warnings(res.raw)
+        res.warnings.extend(warnings)
         return res
 
 

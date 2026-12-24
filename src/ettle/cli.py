@@ -139,6 +139,8 @@ def cmd_sync(a):
 
     data = sync(Workspace.find(a.root), a.project, a.source, dry_run=a.dry_run)
     lines = [f"{s['name']:14} {s['type']:7} {s['records']:4} records, {s['upserts']} changed, {s['retired']} retired" for s in data["sources"]]
+    for source in data["sources"]:
+        lines.extend(f"  {source['name']} warning: {msg}" for msg in source["warnings"])
     return data, "\n".join(lines + [f"{data['written']} events written"])
 
 
@@ -327,6 +329,9 @@ def cmd_audit(a):
 
 
 def cmd_doctor(a):
+    import csv
+
+    from ettle import connectors
     from ettle.fold import fold
     from ettle.gates import load_gates
 
@@ -337,6 +342,17 @@ def cmd_doctor(a):
         store = ws.store(slug)
         st = fold(store.events())
         cfg = ws.project(slug)
+        # Check current local tables without syncing events or contacting remote sources.
+        source_warnings = {}
+        for src in cfg.sources:
+            if src.type not in ("csv", "bom"):
+                continue
+            try:
+                warnings = connectors.make(src, ws.project_dir(slug)).run().warnings
+            except (EttleError, OSError, ValueError, csv.Error) as exc:
+                warnings = [str(exc)]
+            if warnings:
+                source_warnings[src.name] = warnings
         gate_problem = None
         try:
             load_gates(ws.project_dir(slug) / cfg.gates)
@@ -345,6 +361,7 @@ def cmd_doctor(a):
         report.append({
             "project": slug, "store": store.describe(), "events": st.events,
             "store_problems": store.problems, "data_problems": st.problems(),
+            "source_warnings": source_warnings,
             "gates_problem": gate_problem, "audit": policy.verify_audit(ws, slug),
         })
     from ettle.programme import Programme
@@ -364,6 +381,8 @@ def cmd_doctor(a):
         lines.append(f"{r['project']}: {r['events']} events, {len(r['store_problems'])} store problems, {len(r['data_problems'])} data problems, audit {'ok' if r['audit']['ok'] else 'BROKEN'}")
         lines += [f"  store: {p}" for p in r["store_problems"]]
         lines += [f"  {p['ref']}: {p['problem']} {p['detail']}" for p in r["data_problems"]]
+        for source, warnings in r["source_warnings"].items():
+            lines.extend(f"  {source} warning: {msg}" for msg in warnings)
         if r["gates_problem"]:
             lines.append(f"  gates: {r['gates_problem']}")
         lines += [f"  depends: {p}" for p in r["dependency_problems"]]

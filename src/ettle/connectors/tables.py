@@ -82,6 +82,10 @@ class CsvConnector(Connector):
         return out
 
     def normalize(self, raw: Any) -> list[Record]:
+        return self.normalize_with_warnings(raw)[0]
+
+    def normalize_with_warnings(self, raw: Any) -> tuple[list[Record], list[str]]:
+        warnings = []
         kind = self.kind()
         lists = list_fields(kind)
         id_col = norm_header(self.options.get("id_column", "id"))
@@ -91,11 +95,12 @@ class CsvConnector(Connector):
             data = self.map_row(row)
             oid = data.pop(id_col, None) or data.pop("id", None)
             if not oid:
+                warnings.append(f'{raw["path"]}:{reader.line_num}: no value in id column "{id_col}"')
                 continue
             data = {k: split_cell(lists, k, v) if isinstance(v, str) else v for k, v in data.items()}
             data = coerce_fields(kind, nest(self.post(data)))
             recs.append(Record(kind=kind, object_id=str(oid), data=data, locator=f"{raw['path']}:{n}"))
-        return recs
+        return recs, warnings
 
     def post(self, data: dict[str, Any]) -> dict[str, Any]:
         return data

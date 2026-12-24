@@ -90,6 +90,7 @@ def sync(ws: Workspace, slug: str, only: str | None = None, now: datetime | None
         report["sources"].append(
             {
                 "name": src.name, "type": src.type, "records": len(res.records),
+                "warnings": res.warnings,
                 "upserts": len(new) - retired, "retired": retired, "complete": res.complete,
             }
         )
