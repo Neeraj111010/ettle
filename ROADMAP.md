@@ -22,7 +22,6 @@ and the other Darg Labs projects are on the
 
 - Lock the jsonl store on Windows so concurrent writers stay safe there too ([#4](https://github.com/darg-labs/ettle/issues/4)).
 - Read tracker exports in Jira-compatible CSV and JSON, without API access ([#6](https://github.com/darg-labs/ettle/issues/6)).
-- Record haud shield reports as evidence for hazards and safety cases ([#8](https://github.com/darg-labs/ettle/issues/8)).
 - Write gate templates for industrial arm cells and service robots, shaped after their safety standards in our own words ([#9](https://github.com/darg-labs/ettle/issues/9)).
 - Show the fleet's calibrations, upcoming expiries and firmware as their own view ([#10](https://github.com/darg-labs/ettle/issues/10)).
 - Make the first sync on the grite backend fast by batching grite writes ([#11](https://github.com/darg-labs/ettle/issues/11)).

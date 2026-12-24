@@ -26,8 +26,9 @@
   [the recipes](docs/agent-connectors.md), and proposes it as one batch that a
   person approves; every imported record keeps its source. Native read-only
   connectors (markdown, CSV, BOM, GitHub, and the JSON of
-  [worldir](https://github.com/darg-labs/worldir) and
-  [graith](https://github.com/darg-labs/graith)) cover offline use and CI.
+  [worldir](https://github.com/darg-labs/worldir),
+  [graith](https://github.com/darg-labs/graith) and
+  [haud](https://github.com/darg-labs/haud)) cover offline use and CI.
 - **What it answers:** where each project is, what blocks it, and whether a gate
   passes. "Can we start the system field test?" gets every missing item, in every
   project it depends on, not a yes or no.
@@ -113,6 +114,7 @@ sources:
   - {name: tracker, type: github, repo: your-org/your-robot, kind_labels: {hazard: hazard}}
   - {name: cad, type: worldir, path: worldir/*.json, priority: must, verification: [bench]}
   - {name: evals, type: graith, path: receipts/*.json, pass_if: {violation_pct: {lte: 0}}}
+  - {name: shield, type: haud, path: shield-reports/, hazards: {"*": [HAZ-01, HAZ-02]}}
 ```
 
 Facts that live in hosted tools (Jira, Drive, Confluence, Slack) come in through
@@ -132,8 +134,8 @@ an expiry (`ettle gate waive ...`).
  own MCP connectors)                                                             │
                                                                                  ▼
  docs/ *.md, bom.csv, *.csv,  connectors     events.jsonl per project        fold, per project
- GitHub, worldir, graith  ──(read-only)──▶   (append-only, in git      ──▶  phase, attention,
-                                              or grite)                      gate results
+ GitHub, worldir, graith, ──(read-only)──▶   (append-only, in git      ──▶  phase, attention,
+ haud                                         or grite)                      gate results
             people: record, decide ──────────────▲                                │
                                                                                  ▼
                                     programme: gates that span projects, interfaces, status --all
@@ -201,7 +203,7 @@ an expiry (`ettle gate waive ...`).
 | `ettle new <slug> [--template T] [--role R]` | create a project from a gate template (`mobile-robot-pilot`, `subsystem`, `system-integration`) |
 | `ettle projects` | list projects, phases and next gates |
 | `ettle status --all [--write]` | the programme: every project, cross-project gates, interfaces; `--write` saves `state/programme.{json,md}` |
-| `ettle import <project> --file F [--format records\|worldir\|graith] [--dry-run]` | queue records read elsewhere (or a worldir or graith output) as one proposal |
+| `ettle import <project> --file F [--format records\|worldir\|graith\|haud] [--dry-run]` | queue records read elsewhere (or a worldir, graith or haud output) as one proposal |
 | `ettle sync <project> [--source NAME] [--dry-run]` | run the connectors |
 | `ettle status <project> [--as-of DATE] [--write]` | the snapshot; `--write` saves `state/snapshot.{json,md}` |
 | `ettle gate list\|check\|decide\|waive\|verify ...` | gates |
@@ -242,8 +244,8 @@ keeps its source, shown by `show`, `log` and the audit log. Step-by-step
 recipes (issues, documents, spreadsheets, chat threads) are in
 [docs/agent-connectors.md](docs/agent-connectors.md) and in the Agent Skill.
 Without MCP, `ettle import <project> --file records.jsonl` queues the same
-proposal. worldir and graith outputs go through `propose_import` or
-`ettle import --format worldir|graith`.
+proposal. worldir, graith and haud outputs go through `propose_import` or
+`ettle import --format worldir|graith|haud`.
 
 **Claude Code:**
 
@@ -283,9 +285,19 @@ log. There is no automatic approval tier.
   their evaluation receipts. A `graith/0.1` receipt becomes a `test_run`, with a
   pass or fail from the criteria you give, plus the receipt as evidence.
 - [haud](https://github.com/darg-labs/haud): a safety shield for robot
-  policies. Its reports of blocked actions fit ettle as `shield_report`
-  evidence for hazards and safety cases (an importer waits on a stable haud
-  report format, [#8](https://github.com/darg-labs/ettle/issues/8)).
+  policies. A `haud/report-0.1` run report becomes `shield_report` evidence:
+  its rules, seeds and counts of interventions and violations, supporting the
+  hazards you map its rules to (`hazards: {R1: HAZ-01, "*": HAZ-02}`; rules
+  you do not map are listed, never guessed). A gate can then require it:
+
+  ```yaml
+  - id: shield-evidence
+    say: Every mitigated high hazard has a shield report with no violations
+    each:
+      kind: hazard
+      where: {severity: [high, critical], status: mitigated}
+      has: {kind: evidence, via: supports, where: {type: shield_report, env_violations: 0, violations: 0}}
+  ```
 - [waremax](https://github.com/darg-labs/waremax): warehouse robot simulator;
   seeded runs make good `sim` test runs for fleet projects.
 - [rus](https://github.com/darg-labs/rus): robotics runtime whose
@@ -309,7 +321,6 @@ log. There is no automatic approval tier.
   at the source has to be retired by a person.
 - Gates span projects of one workspace (one repository). A programme split
   across repositories cannot be checked as one yet.
-- No haud importer: haud has no versioned run-report file yet.
 - Three gate templates (a small mobile-robot pilot, a subsystem, system
   integration). Templates shaped after industrial and service-robot safety
   standards are planned.

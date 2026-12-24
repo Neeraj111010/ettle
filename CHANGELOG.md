@@ -7,6 +7,16 @@ version may change the event format or the CLI.
 
 ## [Unreleased]
 
+### Added
+
+- haud importer: a `haud/report-0.1` run report becomes `shield_report`
+  evidence (rules checked, seeds, interventions, blocks, traps and both
+  violation counts), supporting the hazards given in a rule-to-hazard map
+  (`hazards`), with unmapped rules listed. Available as `ettle import --format
+  haud`, the `propose_import` MCP tool and a `haud` source type, with a
+  documented gate item that requires a clean shield report for every mitigated
+  high hazard (#8).
+
 ## [0.1.0] - 2026-12-22
 
 The initial public release. ettle is the project and system-integration record

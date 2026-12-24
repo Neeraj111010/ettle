@@ -8,7 +8,7 @@ from ettle.connectors.base import Connector, FetchResult, Record
 from ettle.connectors.docs import DocsConnector
 from ettle.connectors.github import GitHubConnector
 from ettle.connectors.tables import BomConnector, CsvConnector
-from ettle.connectors.tools import GraithConnector, WorldirConnector
+from ettle.connectors.tools import GraithConnector, HaudConnector, WorldirConnector
 from ettle.errors import EttleError
 from ettle.workspace import SourceConfig
 
@@ -19,6 +19,7 @@ REGISTRY: dict[str, type[Connector]] = {
     "github": GitHubConnector,
     "worldir": WorldirConnector,
     "graith": GraithConnector,
+    "haud": HaudConnector,
 }
 
 

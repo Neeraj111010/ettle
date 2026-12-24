@@ -8,10 +8,12 @@ copies what the tool states and never fills a gap: a value the tool withheld
 * ``worldir``: ``worldir.cell.v1`` (robot-cell requirements from CAD) and
   ``worldir.dfm.v1`` (design-for-manufacture findings).
 * ``graith``: ``graith/0.1`` evaluation receipts of robot skills.
+* ``haud``: ``haud/report-0.1`` run reports of the safety shield, as
+  ``shield_report`` evidence for the hazards its rules mitigate.
 
 They are used three ways: ``ettle import --format``, the ``propose_import`` MCP
 tool (an agent passes on what it read with the tool's own MCP server), and the
-``worldir`` and ``graith`` source types, which read committed files in
+``worldir``, ``graith`` and ``haud`` source types, which read committed files in
 ``ettle sync`` (the offline and CI path).
 """
 
@@ -20,9 +22,9 @@ from __future__ import annotations
 from typing import Any
 
 from ettle.errors import EttleError
-from ettle.importers import graith, worldir
+from ettle.importers import graith, haud, worldir
 
-FORMATS = ("worldir", "graith")
+FORMATS = ("worldir", "graith", "haud")
 
 
 def detect(payload: Any) -> str | None:
@@ -31,6 +33,8 @@ def detect(payload: Any) -> str | None:
             return "worldir"
         if "graith_receipt" in payload:
             return "graith"
+        if "haud_report" in payload:
+            return "haud"
     return None
 
 
@@ -45,6 +49,8 @@ def convert(fmt: str, payload: Any, options: dict[str, Any] | None = None, uri: 
         return worldir.convert(payload, options, uri)
     if fmt == "graith":
         return graith.convert(payload, options, uri, raw)
+    if fmt == "haud":
+        return haud.convert(payload, options, uri, raw)
     raise EttleError("invalid_args", f"unknown import format {fmt!r}", {"formats": list(FORMATS)})
 
 

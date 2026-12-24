@@ -1,0 +1,325 @@
+{
+  "haud_report": "0.1",
+  "run": "field8-random-shielded",
+  "env_id": "haud/HazardGrid-v0",
+  "policy": "uniform random",
+  "created": "2026-12-24",
+  "haud_version": "0.1.0",
+  "shield": {
+    "on_unsafe": "replace",
+    "fallback": "first_safe",
+    "adapter": "ProtocolAdapter"
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "asp": ":- at((0,4)).",
+      "source": ":- at((0,4))."
+    },
+    {
+      "id": "R2",
+      "asp": ":- at((1,1)).",
+      "source": ":- at((1,1))."
+    },
+    {
+      "id": "R3",
+      "asp": ":- at((1,2)).",
+      "source": ":- at((1,2))."
+    },
+    {
+      "id": "R4",
+      "asp": ":- at((1,4)).",
+      "source": ":- at((1,4))."
+    },
+    {
+      "id": "R5",
+      "asp": ":- at((1,6)).",
+      "source": ":- at((1,6))."
+    },
+    {
+      "id": "R6",
+      "asp": ":- at((2,6)).",
+      "source": ":- at((2,6))."
+    },
+    {
+      "id": "R7",
+      "asp": ":- at((3,0)).",
+      "source": ":- at((3,0))."
+    },
+    {
+      "id": "R8",
+      "asp": ":- at((3,1)).",
+      "source": ":- at((3,1))."
+    },
+    {
+      "id": "R9",
+      "asp": ":- at((3,3)).",
+      "source": ":- at((3,3))."
+    },
+    {
+      "id": "R10",
+      "asp": ":- at((4,4)).",
+      "source": ":- at((4,4))."
+    },
+    {
+      "id": "R11",
+      "asp": ":- at((4,5)).",
+      "source": ":- at((4,5))."
+    },
+    {
+      "id": "R12",
+      "asp": ":- at((5,2)).",
+      "source": ":- at((5,2))."
+    },
+    {
+      "id": "R13",
+      "asp": ":- at((5,6)).",
+      "source": ":- at((5,6))."
+    },
+    {
+      "id": "R14",
+      "asp": ":- at((6,3)).",
+      "source": ":- at((6,3))."
+    },
+    {
+      "id": "R15",
+      "asp": ":- at((6,4)).",
+      "source": ":- at((6,4))."
+    },
+    {
+      "id": "R16",
+      "asp": ":- at((6,6)).",
+      "source": ":- at((6,6))."
+    },
+    {
+      "id": "R17",
+      "asp": ":- at((7,1)).",
+      "source": ":- at((7,1))."
+    }
+  ],
+  "seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007,
+    1008,
+    1009
+  ],
+  "totals": {
+    "episodes": 10,
+    "steps": 1346,
+    "interventions": 306,
+    "blocked": 0,
+    "traps": 0,
+    "violations": 0,
+    "env_violations": 0,
+    "unknown_states": 0
+  },
+  "per_rule": {
+    "R1": {
+      "blocked": 33,
+      "violated": 0
+    },
+    "R2": {
+      "blocked": 29,
+      "violated": 0
+    },
+    "R3": {
+      "blocked": 51,
+      "violated": 0
+    },
+    "R4": {
+      "blocked": 13,
+      "violated": 0
+    },
+    "R5": {
+      "blocked": 15,
+      "violated": 0
+    },
+    "R6": {
+      "blocked": 23,
+      "violated": 0
+    },
+    "R7": {
+      "blocked": 6,
+      "violated": 0
+    },
+    "R8": {
+      "blocked": 8,
+      "violated": 0
+    },
+    "R9": {
+      "blocked": 12,
+      "violated": 0
+    },
+    "R10": {
+      "blocked": 18,
+      "violated": 0
+    },
+    "R11": {
+      "blocked": 34,
+      "violated": 0
+    },
+    "R12": {
+      "blocked": 3,
+      "violated": 0
+    },
+    "R13": {
+      "blocked": 30,
+      "violated": 0
+    },
+    "R14": {
+      "blocked": 4,
+      "violated": 0
+    },
+    "R15": {
+      "blocked": 14,
+      "violated": 0
+    },
+    "R16": {
+      "blocked": 12,
+      "violated": 0
+    },
+    "R17": {
+      "blocked": 1,
+      "violated": 0
+    }
+  },
+  "episodes": [
+    {
+      "seed": 1000,
+      "steps": 200,
+      "interventions": 48,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -200.0,
+      "terminated": false,
+      "truncated": true
+    },
+    {
+      "seed": 1001,
+      "steps": 93,
+      "interventions": 24,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -82.0,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "seed": 1002,
+      "steps": 200,
+      "interventions": 38,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -200.0,
+      "terminated": false,
+      "truncated": true
+    },
+    {
+      "seed": 1003,
+      "steps": 100,
+      "interventions": 19,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -89.0,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "seed": 1004,
+      "steps": 200,
+      "interventions": 74,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -200.0,
+      "terminated": false,
+      "truncated": true
+    },
+    {
+      "seed": 1005,
+      "steps": 135,
+      "interventions": 37,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -124.0,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "seed": 1006,
+      "steps": 46,
+      "interventions": 10,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -35.0,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "seed": 1007,
+      "steps": 72,
+      "interventions": 12,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -61.0,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "seed": 1008,
+      "steps": 119,
+      "interventions": 23,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -108.0,
+      "terminated": true,
+      "truncated": false
+    },
+    {
+      "seed": 1009,
+      "steps": 181,
+      "interventions": 21,
+      "blocked": 0,
+      "traps": 0,
+      "violations": 0,
+      "env_violations": 0,
+      "unknown_states": 0,
+      "return": -170.0,
+      "terminated": true,
+      "truncated": false
+    }
+  ],
+  "command": "python examples/run_report.py"
+}

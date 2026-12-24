@@ -13,5 +13,8 @@ are tested against the formats as the tools write them.
   cut to the first three to keep the files small; everything else is unchanged,
   so the summary `metrics` still describe every episode.
 
-haud has no versioned run-report file yet, so there is no haud importer
-(tracked in ettle issue #8).
+- `haud/*.json`: two `haud/report-0.1` run reports from
+  [haud](https://github.com/darg-labs/haud) (commit `ab6045f`,
+  `receipts/report/`, written by `examples/run_report.py`): a uniform random
+  policy on the field8 hazard grid with the hazard cells as rules, and the same
+  policy with no rules (the control). Unchanged.

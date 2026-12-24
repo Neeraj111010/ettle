@@ -219,7 +219,7 @@ def programme_status(ws: Workspace, as_of: Any = None, limit: int = 50) -> dict[
 
 def tool_records(fmt: str, payload: Any, options: dict[str, Any] | None, uri: str | None,
                  raw: bytes | None = None) -> list[dict[str, Any]]:
-    """Records for a Darg Labs tool's JSON (worldir, graith); see ettle.importers."""
+    """Records for a Darg Labs tool's JSON (worldir, graith, haud); see ettle.importers."""
     from ettle import importers
 
     return importers.convert(fmt, payload, options, uri, raw)
@@ -234,7 +234,7 @@ def read_import_file(path: str, fmt: str = "auto", options: dict[str, Any] | Non
       a line ``{"source": {...}}`` gives the source block.
     * ``records`` (``.json``): ``{"source": {...}, "records": [...]}`` (the arguments of
       the ``propose_batch`` tool) or a bare list of records.
-    * ``worldir`` or ``graith``: one output of that tool, converted by ettle.importers.
+    * ``worldir``, ``graith`` or ``haud``: one output of that tool, converted by ettle.importers.
     """
     import json
     from pathlib import Path
@@ -276,7 +276,7 @@ def read_import_file(path: str, fmt: str = "auto", options: dict[str, Any] | Non
         if isinstance(data, dict) and isinstance(data.get("records"), list):
             return data["records"], data.get("source") or {}, fmt
         raise EttleError("invalid_args", f"{path}: expected {{source, records}} or a list of records",
-                         {"hint": "for a worldir or graith output, pass --format worldir|graith"})
+                         {"hint": "for a worldir, graith or haud output, pass --format worldir|graith|haud"})
     records = tool_records(fmt, data, options, uri or path, raw)
     return records, {"connector": fmt, "uri": uri or path}, fmt
 

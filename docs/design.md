@@ -540,12 +540,17 @@ And with other Darg Labs projects:
   evaluation receipts become sim test runs through the `graith` importer, and a
   bundle becomes a `model`, so a gate can require "the skill's sealed
   evaluation passes its criteria".
-- [haud](https://github.com/darg-labs/haud), the safety shield: its reports of
-  blocked actions are natural `evidence` of type `shield_report` supporting
-  hazards, which a safety case can cite and a gate can require. haud has no
-  versioned run-report file yet; graith receipts of shielded skills already
-  carry its intervention counts. A connector for haud's reports is on the
-  roadmap.
+- [haud](https://github.com/darg-labs/haud), the safety shield: its
+  `haud/report-0.1` run reports come in through the `haud` importer as
+  `evidence` of type `shield_report`, carrying the rules checked and the counts
+  of interventions, blocks, traps and violations. The hazards a report
+  supports come from a rule-to-hazard map the team gives (`hazards`), since
+  only the hazard log knows which rule mitigates what; unmapped rules are
+  listed, not guessed. A safety case can cite the evidence and a gate can
+  require it, for example "every mitigated high hazard has a shield report
+  with `env_violations: 0`" (`each` over hazards, `has` evidence `via:
+  supports`). graith receipts of shielded skills carry intervention counts
+  too, as test runs.
 - [waremax](https://github.com/darg-labs/waremax), the warehouse simulator:
   its seeded runs can be `test_run`s at stage `sim` for fleet projects.
 - [rus](https://github.com/darg-labs/rus), the robotics runtime: its

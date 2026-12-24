@@ -184,3 +184,100 @@ def test_worldir_and_graith_sources_sync_and_resync_as_no_ops(example):
     (pdir / "cad" / DFM.name).unlink()
     again = sync(Workspace(example.root), SLUG, "cad")
     assert again["sources"][0]["retired"] == 1
+
+
+# --- haud run reports ---------------------------------------------------------
+
+SHIELDED = DARG / "haud" / "field8-random-shielded.json"
+UNSHIELDED = DARG / "haud" / "field8-random-unshielded.json"
+
+
+def test_haud_report_becomes_shield_report_evidence():
+    raw = SHIELDED.read_bytes()
+    recs = importers.convert("auto", json.loads(raw), {"hazards": {"*": "HAZ-02"}}, "reports/field8.json", raw)
+    assert len(recs) == 1
+    r = recs[0]
+    assert (r["kind"], r["id"]) == ("evidence", "haud-field8-random-shielded")
+    f = r["fields"]
+    assert validate_object("evidence", r["id"], f) == []
+    assert f["type"] == "shield_report" and f["supports"] == ["hazard:HAZ-02"]
+    assert f["environment"] == "haud/HazardGrid-v0" and f["recorded_on"] == "2026-12-24"
+    assert (f["episodes"], f["interventions"], f["env_violations"], f["violations"]) == (10, 306, 0, 0)
+    assert f["rules_checked"] == 17 and f["hazard_rules"] == {"hazard:HAZ-02": [f"R{i}" for i in range(1, 18)]}
+    assert f["seeds"] == {"first": 1000, "last": 1009, "count": 10}
+    assert len(f["sha256"]) == 64 and "unmapped_rules" not in f
+
+
+def test_haud_rules_map_to_hazards_by_id_asp_or_source_and_unmapped_rules_are_listed():
+    payload = load(SHIELDED)
+    hazards = {"R1": "HAZ-01", ":- at((1,1)).": ["HAZ-01", "HAZ-02"], "R3": "other-project/hazard:HAZ-09"}
+    f = importers.convert("haud", payload, {"hazards": hazards, "supports": ["requirement:REQ-03"]}, "r.json")[0]["fields"]
+    assert f["hazard_rules"] == {"hazard:HAZ-01": ["R1", "R2"], "hazard:HAZ-02": ["R2"],
+                                 "other-project/hazard:HAZ-09": ["R3"]}
+    assert f["supports"] == ["hazard:HAZ-01", "hazard:HAZ-02", "other-project/hazard:HAZ-09", "requirement:REQ-03"]
+    assert f["unmapped_rules"] == [f"R{i}" for i in range(4, 18)]
+    with pytest.raises(EttleError, match="does not have: R99"):
+        importers.convert("haud", payload, {"hazards": {"R99": "HAZ-01"}})
+
+
+def test_haud_control_run_is_marked_and_supports_nothing_unless_told():
+    f = importers.convert("haud", load(UNSHIELDED), {})[0]["fields"]
+    assert f["rules_checked"] == 0 and f["env_violations"] == 409 and "supports" not in f
+    assert "control" in f["notes"]
+
+
+def test_not_a_haud_report():
+    with pytest.raises(EttleError, match="haud/report-0.1"):
+        importers.convert("haud", {"haud_report": "9"}, {})
+    bad = load(SHIELDED)
+    del bad["totals"]["env_violations"]
+    with pytest.raises(EttleError, match="env_violations"):
+        importers.convert("haud", bad, {})
+
+
+def test_haud_report_satisfies_a_shield_gate_item(example, human, capsys):
+    """The documented gate item: every mitigated high hazard has a shield report
+    with zero environment violations. It fails before the import and passes after."""
+    from ettle.cli import main
+    from ettle.fold import fold
+    from ettle.gates import GateFile, check_gate
+
+    item = {"id": "shield-evidence", "say": "Every mitigated high hazard has a clean shield report",
+            "each": {"kind": "hazard", "where": {"severity": ["high", "critical"], "status": "mitigated"}, "min": 1,
+                     "has": {"kind": "evidence", "via": "supports",
+                             "where": {"type": "shield_report", "env_violations": 0, "violations": 0}}}}
+    gates = GateFile.model_validate({"phases": ["bench", "field"],
+                                     "gates": [{"id": "g", "from": "bench", "to": "field", "requires": [item]}]})
+    as_of = ops.parse_as_of("2027-03-01")
+
+    def check():
+        return check_gate(fold(example.store(SLUG).events()), gates, "g", as_of)
+
+    assert not check()["passed"]  # the hand-entered report carries no counts
+    example.policy_path().write_text(policy.DEFAULT_POLICY_YAML)
+
+    def imp(path, opt):
+        assert main(["import", SLUG, "--file", str(path), "--format", "haud", "--uri", f"reports/{path.name}",
+                     "--opt", opt, "--root", str(example.root), "--json"]) == 0
+        data = json.loads(capsys.readouterr().out)["data"]
+        assert data["format"] == "haud"
+        policy.approve(example, SLUG, data["proposal"]["id"], "lead", as_of)
+
+    # A control run (no rules, 409 hazard entries) that names the hazards must not satisfy the gate.
+    imp(UNSHIELDED, "supports=[hazard:HAZ-01, hazard:HAZ-02]")
+    assert not check()["passed"]
+    imp(SHIELDED, 'hazards={"*": [HAZ-01, HAZ-02]}')
+    assert check()["passed"]
+
+
+def test_haud_source_syncs(example):
+    pdir = example.project_dir(SLUG)
+    (pdir / "shield").mkdir()
+    shutil.copy(SHIELDED, pdir / "shield")
+    cfg = pdir / "project.yaml"
+    cfg.write_text(cfg.read_text() + '  - {name: shield, type: haud, path: shield, hazards: {"*": HAZ-02}}\n')
+    res = sync(Workspace(example.root), SLUG, "shield")
+    assert res["sources"][0]["upserts"] == 1
+    ev = ops.show(Workspace(example.root), SLUG, "evidence:haud-field8-random-shielded")["fields"]
+    assert ev["supports"] == ["hazard:HAZ-02"] and ev["interventions"] == 306
+    assert sync(Workspace(example.root), SLUG, dry_run=True)["would_write"] == 0

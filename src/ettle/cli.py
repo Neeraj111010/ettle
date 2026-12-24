@@ -511,8 +511,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = add("import", cmd_import, "queue records read elsewhere as one proposal for a person to approve")
     s.add_argument("project")
-    s.add_argument("--file", required=True, help="records (.jsonl or .json), or one worldir or graith output")
-    s.add_argument("--format", choices=["auto", "records", "worldir", "graith"], default="auto")
+    s.add_argument("--file", required=True, help="records (.jsonl or .json), or one worldir, graith or haud output")
+    s.add_argument("--format", choices=["auto", "records", "worldir", "graith", "haud"], default="auto")
     s.add_argument("--connector", help="what the records were read with, e.g. jira, gdrive, github, slack")
     s.add_argument("--uri", help="what was read: a URL, query or id")
     s.add_argument("--retrieved-at", help="when it was read, ISO 8601")

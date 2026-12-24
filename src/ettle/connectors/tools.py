@@ -4,12 +4,13 @@ repository. They are the offline and CI form of ``ettle import --format``::
     - {name: cad, type: worldir, path: worldir/*.json, verification: [bench], priority: must}
     - {name: skill-evals, type: graith, path: receipts/*.json, requirements: [REQ-04],
        pass_if: {violation_pct: {lte: 0}, success_pct: {gte: 95}}}
+    - {name: shield, type: haud, path: shield-reports/, hazards: {R1: HAZ-01, "*": HAZ-07}}
 
 ``path`` is a file, a folder (every ``*.json`` in it) or a glob, relative to the
 project folder. For ``graith``, a folder holding ``graith.toml`` is read as a
 whole bundle: a ``model`` for the skill and a test run per evaluation receipt. Every other option goes to the importer (see ettle.importers).
 A fetch returns everything the files hold, so an object whose file is removed is
-retired. Both connectors are read-only.
+retired. These connectors are read-only.
 """
 
 from __future__ import annotations
@@ -92,3 +93,8 @@ class WorldirConnector(_ToolJson):
 class GraithConnector(_ToolJson):
     type = "graith"
     format = "graith"
+
+
+class HaudConnector(_ToolJson):
+    type = "haud"
+    format = "haud"
